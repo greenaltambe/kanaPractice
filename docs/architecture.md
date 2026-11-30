@@ -80,7 +80,7 @@ Calculates real-time session metrics:
   - `App.svelte`: Main layout, view switching (Setup, Practice, Analytics), global keys.
   - `Setup.svelte`: Mode tabs, with `StageOverview.svelte` (Guided) or `KanaGrid.svelte` (Free).
   - `Practice.svelte`: Full-screen practice view, sized to the visible area so it fits above a phone keyboard.
-  - `Plate.svelte`: The porcelain plate. Its rim shows progress for each kana of the current stage. In practice, kana from earlier rows are labelled Review.
+  - `Plate.svelte`: The round dish with its brush circle (*ensō*). The outer ring shows progress for each kana of the current stage. In practice, kana from earlier rows are labelled Review.
   - `KanaDisplay.svelte`: The character on the plate, in handwritten, gothic or mincho type.
   - `InputField.svelte`: Controlled input with immediate validation, inline red correction (`ソ = so`) and the Show answer button. It stays mounted between cards so phone keyboards stay open.
   - `ChoiceGrid.svelte`: The six answers in Reverse mode.
@@ -89,6 +89,7 @@ Calculates real-time session metrics:
   - `Stats.svelte`: Analytics view, including `Heatmap.svelte` (accuracy per kana).
   - `Settings.svelte`: Preferences, JSON backup and restore.
   - `ThemeToggle.svelte`, `lib/components/Icon.svelte`: Theme switch and SVG icons.
-- **Design Tokens** (`app.css`): Blue-and-white porcelain in light mode and indigo in dark mode. Vermilion is reserved for mistakes.
+- **Design Tokens** (`app.css`): Vermilion on warm paper in light mode, sumi ink charcoal in dark mode. Sumi ink draws structure (the brush circle, answer box and word dish); vermilion is for progress and actions. Indigo marks mistakes, always alongside a ✕; green marks the right choice in Reverse, with a 〇.
+- **Motifs**: *Ensō* brush circle, *hanko* seal icon, 済 (done) seals on finished rows, and *seigaiha* waves on the home panel.
 - **Type**: Klee One (headings and handwritten kana), Zen Kaku Gothic New (interface), Shippori Mincho (serif kana), loaded from Google Fonts with system fallbacks.
 - **Small Screens**: Below 700px the navigation moves to a bottom bar and Settings becomes a bottom sheet.

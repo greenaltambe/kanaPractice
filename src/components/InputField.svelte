@@ -80,7 +80,7 @@
 <div class="input-container">
   <div class="correction-area" aria-live="assertive">
     {#if correction}
-      <span class="correction-text" lang="ja">{correction}</span>
+      <span class="correction-text" lang="ja"><span aria-hidden="true">✕</span> {correction}</span>
     {/if}
   </div>
 
@@ -132,8 +132,8 @@
   .correction-text {
     padding: 2px 16px;
     border-radius: 999px;
-    background: var(--shu-wash);
-    color: var(--shu);
+    background: var(--error-wash);
+    color: var(--error);
     font-size: 1.15rem;
     font-weight: 700;
   }
@@ -159,12 +159,13 @@
     font-weight: 400;
   }
 
+  /* Ink rather than red: a red box before typing looks like an error */
   .answer-input:focus {
-    border-color: var(--cobalt);
+    border-color: var(--brush);
   }
 
   .answer-input.has-error {
-    border-color: var(--shu);
+    border-color: var(--error);
   }
 
   .skip-btn {

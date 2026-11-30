@@ -69,7 +69,7 @@
   }
 
   .mode:hover:not(:disabled) {
-    border-color: var(--cobalt);
+    border-color: var(--primary);
     background: var(--wash);
   }
 
@@ -83,7 +83,7 @@
     font-family: var(--font-brush);
     font-size: 1.4rem;
     font-weight: 600;
-    color: var(--cobalt);
+    color: var(--primary);
     white-space: nowrap;
   }
 

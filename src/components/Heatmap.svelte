@@ -205,13 +205,13 @@
   }
 
   .acc {
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
   }
 
   .unseen { border: 1.5px dashed var(--track); color: var(--text-muted); }
-  .critical { background: var(--shu); color: var(--surface); }
+  .critical { background: var(--error); color: var(--surface); }
   .weak { background: var(--amber); color: var(--amber-ink); }
-  .good { background: var(--line-strong); color: var(--text); }
-  .great { background: var(--cobalt); color: var(--on-cobalt); }
+  .good { background: var(--fair); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--fair-line); }
+  .great { background: var(--good); color: var(--on-good); }
 </style>

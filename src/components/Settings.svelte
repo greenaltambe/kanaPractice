@@ -207,6 +207,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    min-height: 44px;
     cursor: pointer;
   }
 
@@ -247,7 +248,7 @@
   }
 
   input[role="switch"]:checked {
-    background: var(--cobalt);
+    background: var(--primary);
   }
 
   input[role="switch"]:checked::after {
@@ -263,7 +264,7 @@
   .danger {
     align-self: flex-start;
     margin-top: 6px;
-    color: var(--shu);
+    color: var(--danger);
   }
 
   /* A bottom sheet on phones */

@@ -55,7 +55,8 @@
 
     <div class="summary">
       {#if mode === 'guided'}
-        <h1>{stage.name}</h1>
+        <!-- Lines break between words only, never inside "T-Row" -->
+        <h1>{#each stage.name.split(' ') as word}<span class="word">{word}</span>{' '}{/each}</h1>
         <p>Stage {stage.id} of {stages.length}</p>
       {:else}
         <h1>Custom practice</h1>
@@ -126,38 +127,27 @@
     flex-direction: column;
     align-items: center;
     gap: 14px;
-    padding: 28px 26px;
+    padding: 26px 24px 78px;
+    overflow: hidden;
     border-radius: var(--radius-lg);
     border: 1px solid var(--line);
     background: var(--surface);
-    isolation: isolate;
   }
 
-  /* A border of shippo, the interlocking circles painted on blue-and-white porcelain.
-     It stays at the edge so nothing has to be read on top of it. */
+  /* Seigaiha, the traditional wave pattern, along the foot of the panel */
   .today::after {
     content: '';
     position: absolute;
-    inset: 16px;
-    z-index: -1;
-    border-radius: calc(var(--radius-lg) - 10px);
-    background: var(--surface);
-  }
-
-  .today::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: var(--pattern);
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='black' stroke-width='1.2'%3E%3Ccircle cx='0' cy='0' r='11.31'/%3E%3Ccircle cx='16' cy='0' r='11.31'/%3E%3Ccircle cx='0' cy='16' r='11.31'/%3E%3Ccircle cx='16' cy='16' r='11.31'/%3E%3C/svg%3E") center / 16px 16px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 60px;
+    background: var(--waves) bottom center / 40px 20px;
   }
 
   .hero-plate {
     /* Shrinks on short screens so the start button stays in view */
-    width: min(100%, 340px, max(220px, 100dvh - 450px));
+    width: min(100%, 340px, max(220px, 100dvh - 500px));
   }
 
   .count {
@@ -165,7 +155,7 @@
     font-size: 24cqw;
     font-weight: 600;
     line-height: 1;
-    color: var(--cobalt);
+    color: var(--primary);
   }
 
   .count small {
@@ -196,6 +186,10 @@
     text-wrap: balance;
   }
 
+  .word {
+    white-space: nowrap;
+  }
+
   .summary p {
     color: var(--text-muted);
     font-size: 0.9rem;
@@ -222,12 +216,12 @@
     }
 
     .hero-plate {
-      width: min(100%, 300px, max(180px, 100dvh - 500px));
+      width: min(100%, 300px, max(180px, 100dvh - 540px));
     }
 
     /* In custom mode the groups matter most: drop the plate and dock the start button */
     .custom .today {
-      padding-bottom: 24px;
+      padding-bottom: 72px;
     }
 
     .custom .hero-plate {

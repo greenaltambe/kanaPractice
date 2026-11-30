@@ -23,7 +23,7 @@
 <div class="choice-area">
   <div class="correction-area" aria-live="assertive">
     {#if correction}
-      <span class="correction-text">{answer.romaji[0]} = <span lang="ja">{answer.kana}</span></span>
+      <span class="correction-text"><span aria-hidden="true">✕</span> {answer.romaji[0]} = <span lang="ja">{answer.kana}</span></span>
     {/if}
   </div>
 
@@ -31,16 +31,20 @@
     <div class="choices" role="group" aria-label="Choose the kana">
       {#each choices as choice, i (choice.kana)}
         {@const wrong = wrongPicks.includes(choice.kana)}
+        {@const correct = correction !== null && choice.kana === answer.kana}
         <button
           class="choice"
           class:wrong
-          class:answer={correction !== null && choice.kana === answer.kana}
+          class:answer={correct}
           {disabled}
           onclick={() => onChoose?.(choice.kana)}
         >
           <span class="glyph-choice" lang="ja">{choice.kana}</span>
           {#if wrong}
-            <span class="reading">{choice.romaji[0]}</span>
+            <span class="reading"><span aria-hidden="true">✕</span> {choice.romaji[0]}</span>
+          {/if}
+          {#if correct}
+            <span class="maru" aria-label="correct answer">〇</span>
           {/if}
           <span class="number" aria-hidden="true">{i + 1}</span>
         </button>
@@ -75,8 +79,8 @@
   .correction-text {
     padding: 2px 16px;
     border-radius: 999px;
-    background: var(--shu-wash);
-    color: var(--shu);
+    background: var(--error-wash);
+    color: var(--error);
     font-size: 1.15rem;
     font-weight: 700;
   }
@@ -103,19 +107,19 @@
   }
 
   .choice:not(.wrong, .answer, :disabled):hover {
-    border-color: var(--cobalt);
+    border-color: var(--primary);
   }
 
   .choice.wrong {
-    border-color: var(--shu);
-    background: var(--shu-wash);
-    color: var(--shu);
+    border-color: var(--error);
+    background: var(--error-wash);
+    color: var(--error);
   }
 
   .choice.answer {
-    border-color: var(--cobalt);
-    background: var(--cobalt);
-    color: var(--on-cobalt);
+    border-color: var(--good);
+    background: var(--good);
+    color: var(--on-good);
   }
 
   .glyph-choice {
@@ -127,6 +131,16 @@
 
   .reading {
     font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  /* Maru, the circle that marks a right answer */
+  .maru {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    font-size: 1.5rem;
     font-weight: 700;
   }
 

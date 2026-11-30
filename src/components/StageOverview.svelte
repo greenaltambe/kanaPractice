@@ -27,7 +27,8 @@
 
 <div class="stage-map">
   <p class="intro">
-    Learn every kana in a row to unlock the next. Choosing a completed row restarts your progress from there.
+    Learn every kana in a row to unlock the next. <span class="seal" lang="ja">済</span> means a row is done;
+    choosing a done row restarts your progress from there.
   </p>
 
   {#each sections as section}
@@ -55,7 +56,8 @@
               <span class="top">
                 <span class="number">{stage.id}</span>
                 {#if completed}
-                  <Icon name="check" size={14} strokeWidth={3} />
+                  <!-- A red seal reading "done" -->
+                  <span class="seal" lang="ja" aria-hidden="true">済</span>
                 {:else if current}
                   <span class="now">Now</span>
                 {:else}
@@ -133,14 +135,14 @@
   }
 
   .stage-tile.completed:hover {
-    border-color: var(--cobalt);
+    border-color: var(--primary);
     background: var(--wash);
   }
 
   .stage-tile.current {
-    background: var(--cobalt);
-    border-color: var(--cobalt);
-    color: var(--on-cobalt);
+    background: var(--button);
+    border-color: var(--button);
+    color: var(--on-button);
   }
 
   .stage-tile:disabled {
@@ -156,8 +158,20 @@
     font-size: 0.75rem;
   }
 
-  .completed .top {
-    color: var(--moss);
+  .intro .seal {
+    display: inline-block;
+  }
+
+  .seal {
+    padding: 0 3px;
+    border: 1.5px solid var(--primary);
+    border-radius: 4px;
+    font-family: var(--font-mincho);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--primary);
+    transform: rotate(-7deg);
   }
 
   .number {

@@ -101,7 +101,7 @@
   }
 
   .bulk button {
-    min-height: 36px;
+    min-width: 64px;
   }
 
   .grid {
@@ -126,8 +126,8 @@
   }
 
   .group-card.checked {
-    border-color: var(--cobalt);
-    box-shadow: inset 0 0 0 1px var(--cobalt);
+    border-color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary);
     background: var(--wash);
   }
 
@@ -140,7 +140,7 @@
   input {
     width: 18px;
     height: 18px;
-    accent-color: var(--cobalt);
+    accent-color: var(--primary);
   }
 
   .group-name {

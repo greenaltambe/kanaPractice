@@ -17,7 +17,8 @@
       </div>
       <div>
         <dt>Per minute</dt>
-        <dd>{stats.cpm}</dd>
+        <!-- A rate from one or two answers is meaningless -->
+        <dd title="Shown after 10 answers">{stats.totalAnswered >= 10 ? stats.cpm : '–'}</dd>
       </div>
       {#if showMissed && stats.weakest && stats.weakest.length > 0}
         <div>
@@ -50,7 +51,7 @@
 
   dt {
     white-space: nowrap;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
   }
 
@@ -65,6 +66,6 @@
     display: flex;
     justify-content: center;
     gap: 8px;
-    color: var(--shu);
+    color: var(--error);
   }
 </style>

@@ -1,5 +1,6 @@
 <script>
-  // A porcelain plate. With segments, its rim shows progress for each kana of a stage.
+  // A round dish ringed by one brush stroke (enso). With segments, the outer ring shows
+  // progress for each kana of a stage.
   let { segments = [], activeKana = null, error = false, pulse = 0, children } = $props();
 
   const C = 160;
@@ -39,8 +40,8 @@
 <div class="plate" class:error>
   <svg viewBox="0 0 320 320" role="img" aria-label={description} aria-hidden={segments.length === 0}>
     <circle class="dish" cx={C} cy={C} r="105" />
-    <circle class="rim" cx={C} cy={C} r="97" />
-    <circle class="rim thin" cx={C} cy={C} r="92" />
+    <!-- Dash and gap add up to the circumference, leaving the stroke open -->
+    <circle class="rim" cx={C} cy={C} r="96" stroke-dasharray="560 43" transform={`rotate(-65 ${C} ${C})`} />
     {#if pulse > 0}
       {#key pulse}
         <circle class="ripple" cx={C} cy={C} r="105" />
@@ -84,19 +85,17 @@
     stroke-width: 1.5;
   }
 
+  /* Sumi ink, so the open brush circle isn't read as a progress ring */
   .rim {
     fill: none;
-    stroke: var(--cobalt);
-    stroke-width: 2.5;
+    stroke: var(--brush);
+    stroke-width: 6;
+    stroke-linecap: round;
     transition: stroke 0.15s;
   }
 
-  .rim.thin {
-    stroke-width: 0.75;
-  }
-
   .error .rim {
-    stroke: var(--shu);
+    stroke: var(--error);
   }
 
   .error {
@@ -105,7 +104,7 @@
 
   .ripple {
     fill: none;
-    stroke: var(--cobalt);
+    stroke: var(--primary);
     stroke-width: 3;
     transform-origin: center;
     animation: ripple 0.45s ease-out forwards;
@@ -124,7 +123,7 @@
   }
 
   .fill {
-    stroke: var(--cobalt);
+    stroke: var(--primary);
     stroke-width: 8;
     transition: stroke-dasharray 0.3s ease;
   }
@@ -147,15 +146,15 @@
   }
 
   .mastered text {
-    fill: var(--cobalt);
+    fill: var(--primary);
   }
 
   .active .marker {
-    fill: var(--cobalt);
+    fill: var(--primary);
   }
 
   .active text {
-    fill: var(--on-cobalt);
+    fill: var(--on-primary);
   }
 
   .center {

@@ -235,6 +235,7 @@
   }
 
   .logo-btn {
+    min-height: 44px;
     justify-self: start;
     display: flex;
     align-items: center;
@@ -255,7 +256,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 18px;
     border-radius: 999px;
     font-weight: 500;
@@ -271,6 +272,7 @@
     background: var(--wash);
     color: var(--text);
     font-weight: 700;
+    box-shadow: inset 0 0 0 2px var(--track);
   }
 
   .tools {

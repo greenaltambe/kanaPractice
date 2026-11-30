@@ -17,7 +17,7 @@ A fast, zero-click, keyboard-only Japanese Kana drill app inspired by the DJT Gu
 - **Reverse Mode**: See the romaji and pick the kana from six choices, including look-alikes.
 - **46 Bite-Sized Stages**: Carefully paced 3–9 character stages across both Hiragana and Katakana to eliminate cognitive overload.
 - **Speech & Audio**: Browser Web Speech API native Japanese pronunciation (`ja-JP`) and Web Audio sound feedback.
-- **Porcelain Design**: Each kana sits on a plate whose rim tracks your current row. Light and dark themes, custom SVG icons, and layouts for phones and desktops.
+- **Japanese Design**: Vermilion on warm paper, a brush circle whose outer ring tracks your current row, red seals for finished rows and a wave pattern. Light and dark themes, custom SVG icons, and layouts for phones and desktops.
 - **Analytics & Heatmap**: Live CPM speed, streak counters, mistake patterns, and accuracy heatmap, with JSON backup and restore.
 
 ---

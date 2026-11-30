@@ -160,8 +160,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     padding: 18px 8px;
     border-radius: var(--radius-lg);
-    background: var(--cobalt);
-    color: var(--on-cobalt);
+    background: var(--primary);
+    color: var(--on-primary);
     text-align: center;
   }
 
@@ -184,7 +184,7 @@
 
   dd.note {
     padding: 0 4px;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 400;
     line-height: 1.3;
     opacity: 0.9;
@@ -253,11 +253,11 @@
   .track span {
     display: block;
     height: 100%;
-    background: var(--cobalt);
+    background: var(--primary);
   }
 
   .track span.low {
-    background: var(--shu);
+    background: var(--error);
   }
 
   .percent {
@@ -290,7 +290,7 @@
   }
 
   .mixups strong {
-    color: var(--shu);
+    color: var(--error);
   }
 
   .times {
@@ -301,6 +301,6 @@
 
   .reset-stats-btn {
     align-self: center;
-    color: var(--shu);
+    color: var(--danger);
   }
 </style>

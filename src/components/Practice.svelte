@@ -226,8 +226,8 @@
     max-width: calc(100% - 24px);
     padding: 8px 20px;
     border-radius: 999px;
-    background: var(--cobalt);
-    color: var(--on-cobalt);
+    background: var(--button);
+    color: var(--on-button);
     font-size: 0.85rem;
     text-align: center;
     animation: drop 0.25s ease-out;
@@ -322,17 +322,14 @@
     width: 100%;
     aspect-ratio: 2.2;
     container-type: inline-size;
-    border: 3px solid var(--cobalt);
+    border: 5px solid var(--brush);
     border-radius: var(--radius-lg);
     background: var(--surface);
-    /* The thin second rim of the round plate */
-    box-shadow: inset 0 0 0 6px var(--surface), inset 0 0 0 7px var(--cobalt);
     user-select: none;
   }
 
   .tray.error {
-    border-color: var(--shu);
-    box-shadow: inset 0 0 0 6px var(--surface), inset 0 0 0 7px var(--shu);
+    border-color: var(--error);
     animation: nudge 0.25s ease;
   }
 

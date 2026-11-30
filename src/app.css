@@ -1,28 +1,37 @@
-/* Blue-and-white porcelain (sometsuke): cobalt on white, indigo cloth at night.
-   Vermilion is reserved for corrections, like a teacher's red pen. */
+/* Vermilion shrine: the red of torii gates and name seals on warm paper, sumi ink charcoal at night.
+   Indigo marks mistakes, so they never blend into the vermilion. */
 :root {
   color-scheme: light;
-  --bg: #f3f7fc;
+  --bg: #f7f3ec;
   --surface: #ffffff;
-  --wash: #e3ecf8;
-  --line: #cfdcef;
-  --line-strong: #a9c0e2;
-  --track: #6f86ae; /* unfilled controls: at least 3:1 against page and surface */
+  --wash: #f3e6dd;
+  --line: #e3d3c6;
+  --line-strong: #cfb5a3;
+  --track: #947b6c; /* unfilled controls: at least 3:1 against page and surface */
 
-  --text: #14284b;
-  --text-muted: #4c6084;
+  --text: #241a17;
+  --text-muted: #66524a;
 
-  --cobalt: #1d4f9e;
-  --cobalt-hover: #163f82;
-  --on-cobalt: #ffffff;
+  --primary: #b5361b;
+  --on-primary: #ffffff;
+  --button: #b5361b; /* large filled areas */
+  --button-hover: #962a13;
+  --on-button: #ffffff;
+  --brush: #241a17; /* the brush circle, answer box and word dish */
 
-  --shu: #bd3a22;
-  --shu-wash: #fdeae5;
-  --moss: #24724f;
+  --error: #4b3f9e;
+  --error-wash: #e9e6f8;
+  --danger: #8c2412; /* actions that erase data */
+
+  /* Accuracy chart, from mistake indigo up to matcha green */
+  --good: #2f6b45;
+  --on-good: #ffffff;
+  --fair: #bcd9b5;
+  --fair-line: transparent;
   --amber: #f4d58a;
   --amber-ink: #5c4300;
 
-  --pattern: rgba(29, 79, 158, 0.34);
+  --waves: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='20'%20viewBox='0%2010%2040%2020'%3E%3Ccircle%20cx='0'%20cy='0'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3C/svg%3E");
 
   --font-ui: 'Zen Kaku Gothic New', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
   --font-brush: 'Klee One', 'Zen Kaku Gothic New', 'Noto Sans CJK JP', cursive;
@@ -35,27 +44,36 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0d1730;
-  --surface: #152241;
-  --wash: #1e2f57;
-  --line: #29406e;
-  --line-strong: #3f5c96;
-  --track: #6781b8;
+  --bg: #131316;
+  --surface: #1e1e23;
+  --wash: #2c2b32;
+  --line: #35343c;
+  --line-strong: #52505a;
+  --track: #85818c;
 
-  --text: #e8eefb;
-  --text-muted: #a3b5d6;
+  --text: #ede8df;
+  --text-muted: #b0aaa2;
 
-  --cobalt: #8db4f2;
-  --cobalt-hover: #aac8f8;
-  --on-cobalt: #0b1630;
+  /* Bright vermilion for lines and text, a deeper one under white labels */
+  --primary: #f56a4b;
+  --on-primary: #1d0802;
+  --button: #bf381b;
+  --button-hover: #a63017;
+  --on-button: #ffffff;
+  --brush: #8f8981; /* muted, so it doesn't outshine the kana */
 
-  --shu: #ff8d75;
-  --shu-wash: #3b1f2b;
-  --moss: #6fd0a4;
-  --amber: #6b5620;
-  --amber-ink: #ffe7a3;
+  --error: #aa9dff;
+  --error-wash: #2b2750;
+  --danger: #ff9d8a;
 
-  --pattern: rgba(141, 180, 242, 0.3);
+  --good: #35754f;
+  --on-good: #ffffff;
+  --fair: #20402f;
+  --fair-line: #5a9a74;
+  --amber: #7a5c10;
+  --amber-ink: #fff1c2;
+
+  --waves: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='20'%20viewBox='0%2010%2040%2020'%3E%3Ccircle%20cx='0'%20cy='0'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3C/svg%3E");
 }
 
 *, *::before, *::after {
@@ -77,9 +95,14 @@ body {
 }
 
 h1, h2, h3 {
-  font-family: var(--font-brush);
-  font-weight: 600;
+  font-family: var(--font-mincho);
+  font-weight: 700;
   line-height: 1.25;
+}
+
+::selection {
+  background: var(--error-wash);
+  color: var(--text);
 }
 
 button, input {
@@ -99,7 +122,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid var(--cobalt);
+  outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -129,18 +152,20 @@ kbd {
   min-height: 52px;
   padding: 0 32px;
   border-radius: 999px;
-  background: var(--cobalt);
-  color: var(--on-cobalt);
+  background: var(--button);
+  color: var(--on-button);
   font-weight: 700;
   font-size: 1.05rem;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--cobalt-hover);
+  background: var(--button-hover);
 }
 
 .btn-primary:disabled {
-  background: var(--line-strong);
+  background: var(--wash);
+  color: var(--text-muted);
+  border: 2px dashed var(--track);
 }
 
 .btn-quiet {
@@ -148,7 +173,7 @@ kbd {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 18px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
@@ -158,14 +183,14 @@ kbd {
 }
 
 .btn-quiet:hover {
-  border-color: var(--cobalt);
+  border-color: var(--primary);
 }
 
 .icon-btn {
   display: inline-grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
   border-radius: 50%;
   color: var(--text-muted);
@@ -191,7 +216,7 @@ kbd {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 18px;
   border-radius: 999px;
   font-weight: 500;
@@ -203,6 +228,7 @@ kbd {
   background: var(--surface);
   color: var(--text);
   font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--track);
 }
 
 @media (prefers-reduced-motion: reduce) {
