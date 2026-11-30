@@ -1,3 +1,5 @@
+import { reviewBoost } from './review.js';
+
 // Share of picks reserved for the current stage's unmastered kana in guided mode.
 // The rest is review of everything else.
 export const FOCUS_SHARE = 0.6;
@@ -41,7 +43,8 @@ function focusWeight(card) {
 }
 
 /**
- * Adaptive weighted selection with micro-Leitner box weighting and cooldowns
+ * Adaptive weighted selection: micro-Leitner box weighting, cooldowns, and
+ * extra weight for cards that are due after a break
  */
 function selectByWeight(cards, lastShownKana) {
   const lastShownSet = new Set(lastShownKana);
@@ -61,9 +64,10 @@ function selectByWeight(cards, lastShownKana) {
     candidates = [...cards];
   }
 
+  const now = Date.now();
   return pickWeighted(candidates, card => {
     const boxMultiplier = BOX_MULTIPLIERS[card.box || 1] ?? 1.0;
-    return Math.max(0.1, (card.weight || 1) * boxMultiplier);
+    return Math.max(0.1, (card.weight || 1) * boxMultiplier) * reviewBoost(card, now);
   });
 }
 

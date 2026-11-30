@@ -49,6 +49,7 @@ export function mergeWithHistory(card, history) {
   return {
     ...card,
     box: startingBox,
+    recallBox: history.box || 1, // how well it was known, for spacing reviews across days
     weight: startingWeight,
     consecutiveCorrect: history.consecutiveCorrect || 0,
     mastered: Boolean(history.mastered),

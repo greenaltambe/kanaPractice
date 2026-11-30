@@ -1,5 +1,5 @@
 <script>
-  let { stats = null } = $props();
+  let { stats = null, showMissed = true } = $props();
 </script>
 
 {#if stats}
@@ -19,7 +19,7 @@
         <dt>Per minute</dt>
         <dd>{stats.cpm}</dd>
       </div>
-      {#if stats.weakest && stats.weakest.length > 0}
+      {#if showMissed && stats.weakest && stats.weakest.length > 0}
         <div>
           <dt>Missed</dt>
           <dd class="missed" lang="ja">
@@ -49,6 +49,7 @@
   }
 
   dt {
+    white-space: nowrap;
     font-size: 0.72rem;
     color: var(--text-muted);
   }

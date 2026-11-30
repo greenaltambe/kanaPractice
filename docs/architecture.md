@@ -34,6 +34,8 @@ In Guided Mode the next card comes from one of two pools:
 1. **Focus (60% of picks, `FOCUS_SHARE`)**: Unmastered kana of the current stage. Weight is $\max(1, 3 - \text{streak})$, and recently shown cards are skipped.
 2. **Review (the rest)**: Every other card, picked by card weight $\times$ box multiplier (Box 1: $3$, 2: $2$, 3: $1$, 4: $0.5$, 5: $0.2$), respecting cooldowns.
 
+**Review over days** (`review.js`): review picks are also multiplied by $1 + 2 \times \min(\text{overdue}, 3)$, where overdue is the time since the card was last seen divided by its box's interval (Boxes 1 and 2: 1 day, 3: 3 days, 4: 7 days, 5: 14 days). A card just seen gets $1\times$; a long-neglected one up to $7\times$.
+
 The fixed share keeps new kana frequent however large the review pool grows. Free Mode uses the review rule for all cards. In either mode, answering a kana with the reading of a confusable partner shows that partner next.
 
 ### 2.3 Stage Progression (`progression.js`)
@@ -44,7 +46,17 @@ A kana is mastered when it meets all of these:
 
 Mastery is kept once earned and saved between sessions. The next stage unlocks when every kana in the current stage is mastered, and its kana start with no streak. Selecting an earlier stage clears mastery from that stage onward.
 
-### 2.4 Session Analytics (`session.js`)
+### 2.4 Other Practice Modes
+
+| Mode | Cards | Answer | History |
+| :--- | :--- | :--- | :--- |
+| **Weak kana** | The 10 least accurate kana with at least one miss | Typed | Kana history |
+| **Words** | Words from `data/words.js` spelled with unlocked kana | Typed whole; a typo can be edited | `kana_practice_words` |
+| **Reverse** | Unlocked kana | Pick 1 of 6 (`reverse.js`) | `kana_practice_reverse` |
+
+Unlocked kana are those of every stage up to the current one, plus any already practiced. Only Guided Mode earns mastery and unlocks stages. Word spellings (`words.js`) double the consonant after small `っ`, and accept a doubled vowel or `-` for `ー`. Reverse choices put look-alikes first and never include a second kana that could be read as the prompt.
+
+### 2.5 Session Analytics (`session.js`)
 Calculates real-time session metrics:
 - Overall accuracy percentage
 - Current streak and best streak
@@ -56,7 +68,7 @@ Calculates real-time session metrics:
 ## 3. State Management (`src/lib/stores/`)
 
 - **`practice.js`**: Orchestrates the active session: card pool, current card, inline correction, response timing, stage unlocks, and card key transitions.
-- **`stats.js`**: Persists per-kana history (streak, mastery, Leitner box, totals, average speed, confusions) to `localStorage`, after every answer.
+- **`stats.js`**: Persists history (streak, mastery, Leitner box, totals, average speed, confusions, last practiced) to `localStorage` after every answer, in separate stores for kana, words and reverse mode.
 - **`settings.js`**: Persists preferences: mode, selected groups (Free Mode), current stage (Guided Mode), theme, alternate fonts, sound effects, and pronunciation.
 
 ---
@@ -71,6 +83,8 @@ Calculates real-time session metrics:
   - `Plate.svelte`: The porcelain plate. Its rim shows progress for each kana of the current stage. In practice, kana from earlier rows are labelled Review.
   - `KanaDisplay.svelte`: The character on the plate, in handwritten, gothic or mincho type.
   - `InputField.svelte`: Controlled input with immediate validation, inline red correction (`ソ = so`) and the Show answer button. It stays mounted between cards so phone keyboards stay open.
+  - `ChoiceGrid.svelte`: The six answers in Reverse mode.
+  - `PracticeModes.svelte`: Home screen entry points for Weak kana, Words and Reverse.
   - `SessionBar.svelte`: Flat footer showing accuracy, streak, CPM, and most-missed kana.
   - `Stats.svelte`: Analytics view, including `Heatmap.svelte` (accuracy per kana).
   - `Settings.svelte`: Preferences, JSON backup and restore.

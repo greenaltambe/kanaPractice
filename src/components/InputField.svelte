@@ -1,5 +1,6 @@
 <script>
-  let { onCheckInput, onSkip, cardKey = 0, correction = null, disabled = false } = $props();
+  // Words are long, so a mistake there is left in place to be edited, and "-" is allowed for ー
+  let { onCheckInput, onSkip, cardKey = 0, correction = null, disabled = false, wholeWords = false } = $props();
 
   let inputEl = $state(null);
   let value = $state('');
@@ -13,9 +14,12 @@
     if (inputEl) inputEl.value = next;
   }
 
-  // The same input stays mounted for every card, so phone keyboards don't close
+  // The same input stays mounted for every card, so phone keyboards don't close.
+  // The derived value only changes with the card, not with every session update.
+  let card = $derived(cardKey);
+
   $effect(() => {
-    cardKey;
+    card;
     setValue('');
   });
 
@@ -28,7 +32,7 @@
 
   function handleInput(e) {
     const raw = e.target.value;
-    const clean = raw.toLowerCase().replace(/[^a-z]/g, '');
+    const clean = raw.toLowerCase().replace(wholeWords ? /[^a-z-]/g : /[^a-z]/g, '');
     value = clean;
 
     if (!clean || disabled) return;
@@ -38,7 +42,7 @@
       setValue('');
     } else if (result && result.status === 'trim') {
       setValue(result.value);
-    } else if (result && result.status === 'wrong') {
+    } else if (result && result.status === 'wrong' && !wholeWords) {
       // Auto-select text on wrong input so next keystroke overwrites it immediately
       if (inputEl) {
         setTimeout(() => inputEl?.select(), 10);

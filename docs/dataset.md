@@ -81,3 +81,10 @@ Certain kana are easily mistaken for each other. If you answer one with the read
 - `い` (i), `り` (ri)
 - `あ` (a), `お` (o)
 - `ち` (chi), `ら` (ra)
+
+---
+
+## 4. Practice Words (`src/lib/data/words.js`)
+
+Everyday Japanese words with short English meanings, used by Word reading. A word is offered once all its kana are unlocked. Each is 2 to 6 characters long. The tests check that every word can be spelled from the dataset.
+

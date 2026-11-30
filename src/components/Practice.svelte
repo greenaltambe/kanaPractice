@@ -4,11 +4,13 @@
   import KanaDisplay from './KanaDisplay.svelte';
   import InputField from './InputField.svelte';
   import SessionBar from './SessionBar.svelte';
+  import ChoiceGrid from './ChoiceGrid.svelte';
   import Icon from '../lib/components/Icon.svelte';
   import { stages, getKanaForStage } from '../lib/data/index.js';
   import { getStageSegments } from '../lib/engine/progression.js';
+  import { getWordHint } from '../lib/engine/words.js';
 
-  let { session, fontVariation = true, paused = false, onCheckInput, onSkip, onStop, onOpenSettings } = $props();
+  let { session, fontVariation = true, paused = false, onCheckInput, onChoose, onSkip, onStop, onOpenSettings } = $props();
 
   let input = $state(null);
 
@@ -29,6 +31,15 @@
   });
 
   let guided = $derived(session.mode === 'guided');
+  let words = $derived(session.mode === 'words');
+  let reverse = $derived(session.mode === 'reverse');
+  let wordHint = $derived(words && session.currentCard ? getWordHint(session.currentCard.kana) : '');
+  let heading = $derived({
+    free: ['Custom practice', `${session.cards.length} kana`],
+    weak: ['Weak kana', `${session.cards.length} kana`],
+    words: ['Word reading', `${session.cards.length} words you can read`],
+    reverse: ['Pick the kana', `${session.cards.length} kana`],
+  }[session.mode]);
   let stage = $derived(stages.find(s => s.id === session.currentStageId) || stages[0]);
   let segments = $derived(
     guided
@@ -72,9 +83,9 @@
       {#if guided}
         <h1>{title}</h1>
         <p><span class="stage-tag">Stage {stage.id} of {stages.length}</span>, {learned} of {segments.length} learned</p>
-      {:else}
-        <h1>Custom practice</h1>
-        <p>{session.cards.length} kana</p>
+      {:else if heading}
+        <h1>{heading[0]}</h1>
+        <p>{heading[1]}</p>
       {/if}
     </div>
     <button class="icon-btn settings-btn" onclick={onOpenSettings} title="Settings" aria-label="Settings">
@@ -88,7 +99,7 @@
     </div>
   {/if}
 
-  <div class="play" class:has-hint={showHint}>
+  <div class="play" class:has-hint={showHint} class:words class:reverse>
     {#if showHint}
       <p class="hint">Each arc is a kana in this row. 3 quick correct answers in a row fill it.</p>
     {/if}
@@ -96,14 +107,24 @@
     <!-- Tapping the plate brings the keyboard back on touch screens -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="plate-size" onclick={() => input?.focus()}>
-      {#if session.currentCard}
+      {#if session.currentCard && words}
+        <!-- A long dish, so whole words stay large -->
+        <div class="tray" class:error={session.currentCorrection !== null}>
+          <KanaDisplay kana={session.currentCard.kana} {fontVariation} fill={84} />
+        </div>
+      {:else if session.currentCard}
         <Plate
           {segments}
           activeKana={session.currentCard.kana}
           error={session.currentCorrection !== null}
           pulse={session.sessionStats?.totalCorrect ?? 0}
         >
-          <KanaDisplay kana={session.currentCard.kana} {fontVariation} />
+          {#if reverse}
+            <span class="prompt">{session.currentCard.romaji[0]}</span>
+            <span class="script">{session.currentCard.script}</span>
+          {:else}
+            <KanaDisplay kana={session.currentCard.kana} {fontVariation} />
+          {/if}
           {#if isReview}
             <span class="review">Review</span>
           {/if}
@@ -111,20 +132,49 @@
       {/if}
     </div>
 
+    {#if words}
+      <div class="note" aria-live="polite">
+        {#if wordHint}
+          <p>{wordHint}</p>
+        {/if}
+        {#if session.lastAnswered}
+          <p class="last">
+            <span lang="ja">{session.lastAnswered.word}</span>
+            <span>{session.lastAnswered.romaji}</span>
+            <strong>{session.lastAnswered.meaning}</strong>
+          </p>
+        {/if}
+      </div>
+    {/if}
+
     <div class="answer-area">
-      <InputField
-        bind:this={input}
-        cardKey={session.cardKey}
-        correction={session.currentCorrection}
-        disabled={paused}
-        {onCheckInput}
-        {onSkip}
-      />
+      {#if reverse && session.currentCard}
+        <ChoiceGrid
+          choices={session.choices}
+          answer={session.currentCard}
+          wrongPicks={session.wrongPicks}
+          cardKey={session.cardKey}
+          correction={session.currentCorrection}
+          disabled={paused}
+          {onChoose}
+          {onSkip}
+        />
+      {:else}
+        <InputField
+          bind:this={input}
+          cardKey={session.cardKey}
+          correction={session.currentCorrection}
+          disabled={paused}
+          wholeWords={words}
+          {onCheckInput}
+          {onSkip}
+        />
+      {/if}
     </div>
   </div>
 
   <div class="session">
-    <SessionBar stats={session.sessionStats} />
+    <SessionBar stats={session.sessionStats} showMissed={!words} />
   </div>
 </div>
 
@@ -223,6 +273,79 @@
     width: max(120px, min(94cqw, 100cqh - 232px, 460px));
   }
 
+  .prompt {
+    font-size: 24cqw;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .script {
+    font-size: max(0.75rem, 4.5cqw);
+    color: var(--text-muted);
+  }
+
+  .note {
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--text-muted);
+  }
+
+  .last {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    column-gap: 8px;
+  }
+
+  .last [lang="ja"] {
+    font-family: var(--font-brush);
+    font-size: 1.1rem;
+    color: var(--text);
+  }
+
+  .last strong {
+    color: var(--text);
+  }
+
+  .words .plate-size {
+    width: max(220px, min(94cqw, (100cqh - 200px) * 2.2, 520px));
+  }
+
+  .tray {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 2.2;
+    container-type: inline-size;
+    border: 3px solid var(--cobalt);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    /* The thin second rim of the round plate */
+    box-shadow: inset 0 0 0 6px var(--surface), inset 0 0 0 7px var(--cobalt);
+    user-select: none;
+  }
+
+  .tray.error {
+    border-color: var(--shu);
+    box-shadow: inset 0 0 0 6px var(--surface), inset 0 0 0 7px var(--shu);
+    animation: nudge 0.25s ease;
+  }
+
+  @keyframes nudge {
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Six choices need more room than a single input */
+  .reverse .plate-size {
+    width: max(120px, min(80cqw, 100cqh - 240px, 380px));
+  }
+
   /* Sits near the bottom of the dish, clear of the character */
   .review {
     position: absolute;
@@ -247,6 +370,18 @@
     width: max(120px, min(94cqw, 100cqh - 180px, 460px));
   }
 
+  .compact .note {
+    display: none;
+  }
+
+  .compact .words .plate-size {
+    width: max(200px, min(94cqw, (100cqh - 155px) * 2.2, 520px));
+  }
+
+  .compact .reverse .plate-size {
+    width: max(100px, min(80cqw, 100cqh - 240px, 380px));
+  }
+
   .compact .bar {
     padding-top: 2px;
     padding-bottom: 0;
@@ -269,12 +404,18 @@
     }
 
     .session,
-    .hint {
+    .hint,
+    .note {
       display: none;
     }
 
-    .has-hint .plate-size {
-      width: min(96cqh, 48cqw);
+    .has-hint .plate-size,
+    .reverse .plate-size {
+      width: min(96cqh, 44cqw);
+    }
+
+    .words .plate-size {
+      width: 50cqw;
     }
   }
 

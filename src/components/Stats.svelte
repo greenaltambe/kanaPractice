@@ -2,8 +2,9 @@
   import Heatmap from './Heatmap.svelte';
   import { getAllKana } from '../lib/data/index.js';
   import Icon from '../lib/components/Icon.svelte';
+  import { getWeakKana } from '../lib/engine/review.js';
 
-  let { stats = {}, onResetStats, onStartPractice } = $props();
+  let { stats = {}, onResetStats, onStartPractice, onStartMode } = $props();
 
   const allKana = getAllKana();
 
@@ -23,23 +24,9 @@
     return Object.values(stats).filter(s => (s.box || 1) >= 4 && s.totalSeen >= 3).length;
   });
 
-  let weakestKanaList = $derived.by(() => {
-    const list = [];
-    for (const item of allKana) {
-      const s = stats[item.kana];
-      if (s && s.totalSeen >= 2 && s.totalCorrect < s.totalSeen) {
-        const accuracy = Math.round((s.totalCorrect / s.totalSeen) * 100);
-        list.push({
-          kana: item.kana,
-          romaji: item.romaji[0],
-          accuracy,
-          seen: s.totalSeen,
-          wrong: s.totalWrong || 0,
-        });
-      }
-    }
-    return list.sort((a, b) => a.accuracy - b.accuracy || b.wrong - a.wrong).slice(0, 10);
-  });
+  let weakestKanaList = $derived(
+    getWeakKana(stats).map(item => ({ ...item, romaji: item.romaji[0] }))
+  );
 
   let confusionList = $derived.by(() => {
     const list = [];
@@ -90,7 +77,12 @@
     <div class="trouble">
       {#if weakestKanaList.length > 0}
         <section class="panel">
-          <h2>Needs practice</h2>
+          <div class="panel-header">
+            <h2>Needs practice</h2>
+            {#if weakestKanaList.length >= 2}
+              <button class="btn-quiet drill-btn" onclick={() => onStartMode?.('weak')}>Practice these</button>
+            {/if}
+          </div>
           <ul class="weak">
             {#each weakestKanaList as item}
               <li>
@@ -215,6 +207,13 @@
     border-radius: var(--radius-md);
     border: 1px solid var(--line);
     background: var(--surface);
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   ul {

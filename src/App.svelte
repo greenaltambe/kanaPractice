@@ -10,7 +10,7 @@
 
   import { practiceStore } from './lib/stores/practice.js';
   import { settings } from './lib/stores/settings.js';
-  import { statsStore } from './lib/stores/stats.js';
+  import { statsStore, wordStatsStore, reverseStatsStore } from './lib/stores/stats.js';
   import { stages, getKanaForStage } from './lib/data/index.js';
   import { getNextTheme, watchSystemTheme } from './lib/utils/theme.js';
   import { playCorrectSound, playWrongSound, speakKana } from './lib/utils/audio.js';
@@ -61,8 +61,25 @@
 
   function handleStartPractice() {
     if ($settings.mode === 'free' && $settings.selectedGroups.length === 0) return;
-    practiceStore.startPractice($settings.mode, $settings.selectedGroups);
-    currentView = 'practice';
+    startMode($settings.mode);
+  }
+
+  function startMode(mode) {
+    if (practiceStore.startPractice(mode, $settings.selectedGroups)) {
+      currentView = 'practice';
+    }
+  }
+
+  function handleChoose(kana) {
+    const answer = $practiceStore.currentCard?.kana;
+    const result = practiceStore.choose(kana);
+    if (!result) return;
+
+    if ($settings.soundEffects) {
+      if (result.status === 'correct') playCorrectSound();
+      else playWrongSound();
+    }
+    if ($settings.pronounceKana && answer) speakKana(answer);
   }
 
   function handleStopPractice() {
@@ -106,6 +123,8 @@
   function handleResetStats() {
     if (confirm('Reset practice history and return to stage 1? This cannot be undone.')) {
       statsStore.resetStats();
+      wordStatsStore.resetStats();
+      reverseStatsStore.resetStats();
       settings.update(s => ({ ...s, currentStageId: 1 }));
     }
   }
@@ -134,6 +153,7 @@
       fontVariation={$settings.fontVariation}
       paused={showSettings}
       onCheckInput={handleCheckInput}
+      onChoose={handleChoose}
       onSkip={handleSkipCard}
       onStop={handleStopPractice}
       onOpenSettings={() => showSettings = true}
@@ -178,12 +198,14 @@
           onStageSelect={handleStageSelect}
           onGroupsChange={handleGroupsChange}
           onStartPractice={handleStartPractice}
+          onStartMode={startMode}
         />
       {:else}
         <Stats 
           stats={$statsStore}
           onResetStats={handleResetStats}
           onStartPractice={handleStartPractice}
+          onStartMode={startMode}
         />
       {/if}
     </main>

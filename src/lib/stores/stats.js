@@ -16,21 +16,21 @@ function toRecord(card) {
   };
 }
 
-function createStatsStore() {
+function createStatsStore(storageKey) {
   // Mapping of kana string -> { consecutiveCorrect, mastered, box, totalSeen, totalCorrect, totalWrong, avgResponseTime, confusionMap, lastPracticed }
-  const initial = loadFromStorage(STORAGE_KEYS.STATS, {});
+  const initial = loadFromStorage(storageKey, {});
   const { subscribe, set, update } = writable(initial);
 
   return {
     subscribe,
     set: (val) => {
-      saveToStorage(STORAGE_KEYS.STATS, val);
+      saveToStorage(storageKey, val);
       set(val);
     },
     saveCardStats: (kana, card) => {
       update((current) => {
         const next = { ...current, [kana]: toRecord(card) };
-        saveToStorage(STORAGE_KEYS.STATS, next);
+        saveToStorage(storageKey, next);
         return next;
       });
     },
@@ -46,15 +46,18 @@ function createStatsStore() {
             next[kana] = { ...next[kana], consecutiveCorrect: 0, mastered: false };
           }
         }
-        saveToStorage(STORAGE_KEYS.STATS, next);
+        saveToStorage(storageKey, next);
         return next;
       });
     },
     resetStats: () => {
-      saveToStorage(STORAGE_KEYS.STATS, {});
+      saveToStorage(storageKey, {});
       set({});
     },
   };
 }
 
-export const statsStore = createStatsStore();
+export const statsStore = createStatsStore(STORAGE_KEYS.STATS);
+// Kept apart so other kinds of practice don't change kana progress
+export const wordStatsStore = createStatsStore(STORAGE_KEYS.WORD_STATS);
+export const reverseStatsStore = createStatsStore(STORAGE_KEYS.REVERSE_STATS);

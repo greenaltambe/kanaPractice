@@ -1,5 +1,6 @@
 <script>
-  let { kana = '', fontVariation = true } = $props();
+  // fill: how much of the container's width long text may take, in percent
+  let { kana = '', fontVariation = true, fill = 56 } = $props();
 
   // Textbook handwriting, gothic and mincho: the three styles a reader meets most
   const fonts = [
@@ -9,9 +10,11 @@
   ];
 
   let selectedFont = $state(fonts[0]);
+  // A new font for each new kana, not for every session update
+  let shown = $derived(kana);
 
   $effect(() => {
-    if (kana && fontVariation) {
+    if (shown && fontVariation) {
       selectedFont = fonts[Math.floor(Math.random() * fonts.length)];
     } else {
       selectedFont = fonts[0];
@@ -19,7 +22,15 @@
   });
 </script>
 
-<div class="glyph" class:pair={kana.length > 1} style:font-family={selectedFont} lang="ja" aria-live="polite">
+<!-- Longer text shrinks so a whole word fits across the plate -->
+<div
+  class="glyph"
+  class:pair={kana.length > 1}
+  style:font-family={selectedFont}
+  style:font-size={kana.length > 2 ? `${Math.min(24, fill / kana.length)}cqw` : null}
+  lang="ja"
+  aria-live="polite"
+>
   {kana}
 </div>
 

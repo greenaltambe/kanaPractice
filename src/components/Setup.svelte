@@ -2,8 +2,11 @@
   import Plate from './Plate.svelte';
   import StageOverview from './StageOverview.svelte';
   import KanaGrid from './KanaGrid.svelte';
+  import PracticeModes from './PracticeModes.svelte';
   import { stages, getKanaByGroups } from '../lib/data/index.js';
   import { getStageSegments } from '../lib/engine/progression.js';
+  import { getWeakKana, getUnlockedKana } from '../lib/engine/review.js';
+  import { getReadableWords } from '../lib/engine/words.js';
 
   let { 
     mode = 'guided', 
@@ -13,7 +16,8 @@
     onModeChange,
     onStageSelect,
     onGroupsChange,
-    onStartPractice 
+    onStartPractice,
+    onStartMode 
   } = $props();
 
   let stage = $derived(stages.find(s => s.id === currentStageId) || stages[0]);
@@ -21,6 +25,7 @@
   let learned = $derived(segments.filter(s => s.mastered).length);
   let selectedCount = $derived(getKanaByGroups(selectedGroups).length);
   let started = $derived(Object.keys(stats).length > 0);
+  let unlocked = $derived(getUnlockedKana(stats, stage.id));
 </script>
 
 <div class="home" class:custom={mode === 'free'}>
@@ -81,6 +86,13 @@
   </section>
 
   <div class="choices">
+    <PracticeModes
+      weakCount={getWeakKana(stats).length}
+      wordCount={getReadableWords(unlocked).length}
+      reverseCount={unlocked.length}
+      onStart={onStartMode}
+    />
+
     {#if mode === 'guided'}
       <StageOverview 
         {currentStageId}

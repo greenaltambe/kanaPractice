@@ -251,6 +251,112 @@ settings.update(s => ({ ...s, currentStageId: 999 }));
 practiceStore.startPractice('guided');
 assert(read(practiceStore).currentStageId === 1, 'Unknown stage id falls back to stage 1');
 
+console.log('\n--- Testing Review Over Days ---');
+const { reviewBoost, getWeakKana, getUnlockedKana } = await import('../src/lib/engine/review.js');
+const NOW = 1_700_000_000_000;
+const DAY = 86_400_000;
+const seenAgo = (days, recallBox = 3) => ({ lastPracticed: NOW - days * DAY, recallBox });
+assert(reviewBoost({ lastPracticed: null }, NOW) === 1, 'A never-seen card gets no boost');
+assert(reviewBoost(seenAgo(0), NOW) === 1, 'A just-seen card gets no boost');
+assert(reviewBoost(seenAgo(3), NOW) === 3, 'A card that is due gets 3x');
+assert(reviewBoost(seenAgo(300), NOW) === 7, 'The boost is capped at 7x');
+assert(reviewBoost(seenAgo(3, 1), NOW) > reviewBoost(seenAgo(3, 5), NOW), 'Weaker cards fall due sooner');
+assert(reviewBoost({ lastPracticed: NOW + DAY, box: 1 }, NOW) === 1, 'A clock set backwards gives no boost');
+const history = { box: 5, totalSeen: 9, totalCorrect: 9, lastPracticed: NOW };
+assert(mergeWithHistory(getInitialCard(vi), history).recallBox === 5, 'The saved box is kept for spacing');
+const pair = [
+  { kana: 'old', box: 3, weight: 3, lastPracticed: Date.now() - 30 * DAY },
+  { kana: 'new', box: 3, weight: 3, lastPracticed: Date.now() },
+];
+let oldPicks = 0;
+for (let i = 0; i < 4000; i++) if (selectNextCard([...pair, { kana: 'x', box: 3, weight: 3, cooldown: 9 }]).kana === 'old') oldPicks++;
+assert(Math.abs(oldPicks / 4000 - 7 / 8) < 0.03, `A long-unseen card is picked far more often (${(oldPicks / 40).toFixed(0)}%)`);
+
+console.log('\n--- Testing Words & Reverse Logic ---');
+const { tokenizeWord, getWordSpellings, getReadableWords, getWordHint } = await import('../src/lib/engine/words.js');
+const { words: wordList } = await import('../src/lib/data/words.js');
+const { getChoices, CHOICE_COUNT } = await import('../src/lib/engine/reverse.js');
+assert(wordList.every(([w]) => tokenizeWord(w) && getWordSpellings(w).length > 0), `All ${wordList.length} words can be spelled`);
+assert(wordList.every(([w]) => tokenizeWord(w).length >= 2 && w.length <= 6), 'Words are 2 or more kana and fit the plate');
+assert(new Set(wordList.map(([w]) => w)).size === wordList.length, 'No word is listed twice');
+assert(tokenizeWord('でんしゃ').join('|') === 'で|ん|しゃ', 'Combinations are read as one kana');
+assert(getWordSpellings('ねこ')[0] === 'neko', 'ねこ reads neko');
+assert(getWordSpellings('がっこう')[0] === 'gakkou', 'Small っ doubles the consonant');
+assert(getWordSpellings('いっちゃ').includes('itcha') && getWordSpellings('いっちゃ').includes('iccha'), 'っ before ch accepts tch and cch');
+const coffee = getWordSpellings('コーヒー');
+assert(coffee[0] === 'koohii' && coffee.includes('kouhii') && coffee.includes('ko-hi-'), 'Long vowels accept doubling, ou and a hyphen');
+assert(getWordSpellings('てんき').includes('tenki') && getWordSpellings('てんき').includes('tennki'), 'ん accepts n and nn');
+assert(getWordHint('がっこう').includes('っ') && getWordHint('ねこ') === '', 'Hints appear only where needed');
+const vowelWords = getReadableWords(getCumulativeKanaForStage(1));
+assert(vowelWords.length >= 5 && vowelWords.every(w => /^[あいうえお]+$/.test(w.kana)), `Stage 1 can already read ${vowelWords.length} words`);
+assert(getReadableWords([]).length === 0, 'No kana, no words');
+assert(getUnlockedKana({}, 2).length === 10 && getUnlockedKana({ 'ア': { totalSeen: 1 } }, 1).length === 6, 'Unlocked kana include earlier stages and practiced kana');
+assert(getWeakKana({ 'あ': { totalSeen: 4, totalCorrect: 1 }, 'い': { totalSeen: 4, totalCorrect: 4 }, 'う': { totalSeen: 4, totalCorrect: 3 } }).map(k => k.kana).join('') === 'あう', 'Weak kana are listed worst first');
+
+const everyKana = getAllKana();
+let ambiguous = 0, badSize = 0;
+for (const target of everyKana) {
+  const choices = getChoices(target, everyKana);
+  if (choices.length !== CHOICE_COUNT || new Set(choices.map(c => c.kana)).size !== CHOICE_COUNT) badSize++;
+  if (choices.filter(c => c.romaji.includes(target.romaji[0])).length !== 1) ambiguous++;
+}
+assert(badSize === 0, 'Every kana gets six distinct choices');
+assert(ambiguous === 0, 'Only one choice can be read as the prompt');
+const shi = everyKana.find(k => k.kana === 'シ');
+assert(['シ', 'ツ', 'ソ', 'ン'].every(k => getChoices(shi, everyKana).some(c => c.kana === k)), 'Look-alikes are offered');
+assert(getChoices(shi, [shi]).length === CHOICE_COUNT, 'A tiny pool is padded from the chart');
+
+console.log('\n--- Testing New Practice Modes ---');
+const { wordStatsStore, reverseStatsStore } = await import('../src/lib/stores/stats.js');
+const { exportAllData } = await import('../src/lib/utils/storage.js');
+settings.update(s => ({ ...s, currentStageId: 2 }));
+statsStore.resetStats();
+assert(practiceStore.startPractice('weak') === false, 'Weak practice needs some misses first');
+const weakStats = { 'シ': { totalSeen: 4, totalCorrect: 1, totalWrong: 3 }, 'ぬ': { totalSeen: 4, totalCorrect: 2, totalWrong: 2 } };
+statsStore.set(weakStats);
+assert(practiceStore.startPractice('weak') === true && read(practiceStore).cards.map(c => c.kana).sort().join('') === 'ぬシ', 'Weak practice drills the weak kana');
+showCard('シ');
+assert(practiceStore.checkInput('t').status === 'typing', 'Weak practice waits for a syllable outside the pool');
+practiceStore.checkInput('tsu');
+assert(read(statsStore)['シ'].confusionMap.tsu === 1, 'Weak practice updates kana history');
+assert(read(settings).currentStageId === 2, 'Weak practice leaves the stage alone');
+
+const kanaBefore = JSON.stringify(read(statsStore));
+wordStatsStore.resetStats();
+assert(practiceStore.startPractice('words') === true, 'Word reading starts');
+let word = read(practiceStore).currentCard;
+assert(type(word.romaji[0]).status === 'correct', `Typing ${word.romaji[0]} reads ${word.kana}`);
+assert(read(wordStatsStore)[word.kana].totalCorrect === 1, 'Word results are saved apart');
+assert(read(practiceStore).lastAnswered.meaning === word.meaning, 'The meaning is shown after answering');
+word = read(practiceStore).currentCard;
+assert(practiceStore.checkInput('q').status === 'wrong', 'A wrong letter in a word is flagged at once');
+assert(practiceStore.checkInput(word.romaji[0].slice(0, 1)).status === 'typing', 'The word can then be corrected');
+type(word.romaji[0]);
+assert(read(wordStatsStore)[word.kana].totalWrong === 1 && read(wordStatsStore)[word.kana].totalCorrect === 0, 'A corrected word counts as a miss');
+assert(JSON.stringify(read(statsStore)) === kanaBefore, 'Words leave kana progress alone');
+
+reverseStatsStore.resetStats();
+assert(practiceStore.startPractice('reverse') === true && read(practiceStore).choices.length === CHOICE_COUNT, 'Reverse offers choices');
+assert(practiceStore.checkInput('a').status === 'typing', 'Typing does nothing in reverse mode');
+let target = read(practiceStore).currentCard;
+assert(practiceStore.choose(target.kana).status === 'correct', 'Picking the right kana is correct');
+assert(read(reverseStatsStore)[target.kana].totalCorrect === 1, 'Reverse results are saved apart');
+target = read(practiceStore).currentCard;
+const wrongChoice = read(practiceStore).choices.find(c => c.kana !== target.kana);
+assert(practiceStore.choose(wrongChoice.kana).status === 'wrong' && read(practiceStore).wrongPicks.length === 1, 'A wrong pick is marked');
+assert(practiceStore.choose(wrongChoice.kana) === undefined, 'The same wrong pick is ignored');
+assert(read(practiceStore).currentCard.kana === target.kana, 'The card stays until answered');
+practiceStore.choose(target.kana);
+assert(read(reverseStatsStore)[target.kana].totalWrong === 1 && read(reverseStatsStore)[target.kana].consecutiveCorrect === 0, 'A reverse miss counts once');
+assert(JSON.stringify(read(statsStore)) === kanaBefore, 'Reverse leaves kana progress alone');
+target = read(practiceStore).currentCard;
+assert(practiceStore.skipCard().status === 'revealed' && practiceStore.skipCard().status === 'skipped', 'Show answer and Next work in reverse');
+assert(read(practiceStore).wrongPicks.length === 0 && read(practiceStore).choices.some(c => c.kana === read(practiceStore).currentCard.kana), 'Choices follow the new card');
+
+const backup = exportAllData();
+wordStatsStore.resetStats();
+assert(importAllData(backup).success && Object.keys(JSON.parse(memory.get('kana_practice_words'))).length > 0, 'Backups include word results');
+
 console.log('\n--- Testing Session Stats ---');
 const session = new Session();
 session.recordAnswer('あ', true, 1200);
