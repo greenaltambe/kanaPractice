@@ -1,3 +1,9 @@
+// Longer gaps mean the user stepped away, so they shouldn't dominate the average
+const MAX_RESPONSE_MS = 10000;
+
+// Without a ceiling, a card missed a few times would crowd out everything else
+const MAX_WEIGHT = 30;
+
 /**
  * Create a fresh card object from a kana data definition
  */
@@ -9,6 +15,7 @@ export function getInitialCard(kanaObj) {
     cooldown: 0,               // Number of selections before eligible again
     consecutiveCorrect: 0,
     consecutiveWrong: 0,
+    mastered: false,           // Stage mastery, kept once earned
     totalSeen: 0,
     totalCorrect: 0,
     totalWrong: 0,
@@ -43,6 +50,8 @@ export function mergeWithHistory(card, history) {
     ...card,
     box: startingBox,
     weight: startingWeight,
+    consecutiveCorrect: history.consecutiveCorrect || 0,
+    mastered: Boolean(history.mastered),
     totalSeen: history.totalSeen || 0,
     totalCorrect: history.totalCorrect || 0,
     totalWrong: history.totalWrong || 0,
@@ -64,8 +73,9 @@ export function updateOnCorrect(card, responseTimeMs) {
   updated.lastPracticed = Date.now();
 
   // Running average response time
-  const prevAvg = updated.avgResponseTime || responseTimeMs;
-  updated.avgResponseTime = Math.round((prevAvg * (updated.totalCorrect - 1) + responseTimeMs) / updated.totalCorrect);
+  const timed = Math.min(responseTimeMs, MAX_RESPONSE_MS);
+  const prevAvg = updated.avgResponseTime || timed;
+  updated.avgResponseTime = Math.round((prevAvg * (updated.totalCorrect - 1) + timed) / updated.totalCorrect);
 
   if (responseTimeMs < 2000) {
     // Fast & confident
@@ -105,6 +115,7 @@ export function updateOnWrong(card, userAnswer) {
   if (updated.consecutiveWrong >= 2) {
     updated.weight += 5; // Stack penalty for repeat mistakes
   }
+  updated.weight = Math.min(MAX_WEIGHT, updated.weight);
 
   // Very short cooldown so it resurfaces soon
   updated.cooldown = 1;

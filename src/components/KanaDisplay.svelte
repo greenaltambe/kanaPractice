@@ -1,10 +1,11 @@
 <script>
   let { kana = '', fontVariation = true } = $props();
 
+  // Textbook handwriting, gothic and mincho: the three styles a reader meets most
   const fonts = [
-    'var(--font-jp-sans)',
-    'var(--font-jp-serif)',
-    'sans-serif'
+    'var(--font-brush)',
+    'var(--font-ui)',
+    'var(--font-mincho)'
   ];
 
   let selectedFont = $state(fonts[0]);
@@ -18,40 +19,19 @@
   });
 </script>
 
-<div class="kana-display">
-  <div class="glyph" style:font-family={selectedFont}>
-    {kana}
-  </div>
+<div class="glyph" class:pair={kana.length > 1} style:font-family={selectedFont} lang="ja" aria-live="polite">
+  {kana}
 </div>
 
 <style>
-  .kana-display {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 240px;
-    height: 240px;
-    margin: 0 auto;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    user-select: none;
-  }
-
   .glyph {
-    font-size: 7.5rem;
+    font-size: 34cqw;
     line-height: 1;
-    color: var(--text);
     font-weight: 500;
+    white-space: nowrap;
   }
 
-  @media (max-width: 600px) {
-    .kana-display {
-      width: 180px;
-      height: 180px;
-    }
-    .glyph {
-      font-size: 5.5rem;
-    }
+  .glyph.pair {
+    font-size: 24cqw;
   }
 </style>

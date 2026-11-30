@@ -8,7 +8,7 @@ This document details the internal design, algorithms, and reactive store archit
 
 The app is built as a **zero-click, keyboard-first training tool** designed to build rapid visual-to-phonetic muscle memory for Japanese kana.
 
-- **Instant Keystroke Validation**: Typing the correct romanization immediately validates and advances to the next character without requiring an `Enter` keypress.
+- **Instant Keystroke Validation**: Typing the correct romanization immediately validates and advances to the next character without requiring an `Enter` keypress. A wrong entry is flagged as soon as it can't be completed into another syllable in the pool (`utils/trie.js`), or once it spells one, so the mistake is logged as what you meant (`tsu`, not `t`).
 - **Micro-Leitner Dynamic Spaced Repetition**: Instead of rigid "review tomorrow" intervals, card difficulty adapts within active practice sessions across 5 Leitner boxes.
 - **Speed Sensitivity**: High accuracy at slow speeds indicates hesitation; promotion requires quick recall.
 - **Confusable Discrimination**: Making an error on visually similar characters (e.g. `シ` vs `ツ`) triggers immediate review of the confusable partner.
@@ -21,49 +21,60 @@ The app is built as a **zero-click, keyboard-first training tool** designed to b
 ### 2.1 Micro-Leitner Scoring (`scoring.js`)
 Every kana item has an associated Leitner box ($1$ to $5$):
 
-- **Correct & Fast ($< 2.0\text{s}$)**: Advances $+1$ box (capped at Box 5).
-- **Correct & Moderate ($2.0\text{s} - 4.0\text{s}$)**: Card remains in current box (reinforced).
-- **Correct & Hesitant ($> 4.0\text{s}$)**: Drops $-1$ box (speed needs improvement).
-- **Incorrect**: Immediately resets to **Box 1**, records the mistake, and logs the confusion pairing if an accepted romanization of another kana was typed.
+- **Correct & Fast ($< 2.0\text{s}$)**: Advances $+1$ box (capped at Box 5), weight $\times 0.6$.
+- **Correct & Moderate ($2.0\text{s} - 4.0\text{s}$)**: Advances $+1$ box, weight $\times 0.75$.
+- **Correct & Hesitant ($> 4.0\text{s}$)**: Stays in the current box, weight $\times 0.9$.
+- **Incorrect**: Immediately resets to **Box 1**, boosts the weight (capped at 30), records the mistake, and logs what was typed.
+
+Response times above 10 seconds count as 10 seconds in the average.
 
 ### 2.2 Weighted Random Selection (`weightedRandom.js`)
-When drawing the next card from the active deck:
-1. **Cooldown Queue**: A rolling window of the last $N$ seen characters ($N = \min(5, \text{deckSize} - 1)$) are excluded from immediate selection.
-2. **Box Weights**: Cards in Box 1 have a high selection weight ($10\times$), decaying down to Box 5 ($1\times$):
-   $$\text{Weight}(\text{box}) = \max(1, 12 - 2 \times \text{box})$$
-3. **Confusable Partner Priority**: When a card has confusable partners that have errors logged, the partner card's probability is multiplied by $2.5\times$.
+In Guided Mode the next card comes from one of two pools:
+
+1. **Focus (60% of picks, `FOCUS_SHARE`)**: Unmastered kana of the current stage. Weight is $\max(1, 3 - \text{streak})$, and recently shown cards are skipped.
+2. **Review (the rest)**: Every other card, picked by card weight $\times$ box multiplier (Box 1: $3$, 2: $2$, 3: $1$, 4: $0.5$, 5: $0.2$), respecting cooldowns.
+
+The fixed share keeps new kana frequent however large the review pool grows. Free Mode uses the review rule for all cards. In either mode, answering a kana with the reading of a confusable partner shows that partner next.
 
 ### 2.3 Stage Progression (`progression.js`)
-Guided Mode stages unlock automatically when all characters in the current stage meet strict mastery criteria:
+A kana is mastered when it meets all of these:
 - Seen count $\ge 3$
 - Consecutive correct $\ge 3$
-- Average response time $< 4.0\text{s}$
+- Average response time $\le 4.0\text{s}$, or at least 5 correct answers in total
+
+Mastery is kept once earned and saved between sessions. The next stage unlocks when every kana in the current stage is mastered, and its kana start with no streak. Selecting an earlier stage clears mastery from that stage onward.
 
 ### 2.4 Session Analytics (`session.js`)
 Calculates real-time session metrics:
 - Overall accuracy percentage
 - Current streak and best streak
 - Characters per minute (CPM)
-- Top weakest characters (cards with lowest accuracy / most mistakes)
+- The 3 kana missed most in this session
 
 ---
 
 ## 3. State Management (`src/lib/stores/`)
 
-- **`practice.js`**: Orchestrates active session state, current card, input value, inline error correction, timer, and card key transitions.
-- **`stats.js`**: Persists per-character history, Leitner boxes, mistakes, and session summaries to `localStorage`.
-- **`settings.js`**: Persists user preferences (Guided vs Free mode, sound effects toggle, TTS pronunciation toggle, Kana font style, active stages).
+- **`practice.js`**: Orchestrates the active session: card pool, current card, inline correction, response timing, stage unlocks, and card key transitions.
+- **`stats.js`**: Persists per-kana history (streak, mastery, Leitner box, totals, average speed, confusions) to `localStorage`, after every answer.
+- **`settings.js`**: Persists preferences: mode, selected groups (Free Mode), current stage (Guided Mode), theme, alternate fonts, sound effects, and pronunciation.
 
 ---
 
 ## 4. UI Architecture & Styling
 
-- **Framework**: Svelte 5 with runes / reactive stores.
+- **Framework**: Svelte 5 with runes / stores.
 - **Component Hierarchy**:
-  - `App.svelte`: Main layout and router (Practice, Stages, Stats, Settings).
-  - `KanaDisplay.svelte`: Card surface showing character and group/script badge.
-  - `InputField.svelte`: Controlled input with zero-latency validation and inline red correction (`ソ = so`).
-  - `SessionBar.svelte`: Flat footer showing accuracy, streak, CPM, and weakest kana tags.
-  - `Heatmap.svelte`: Solid-color matrix showing accuracy and review frequency.
-  - `Icon.svelte`: Custom SVG vector icons (no external font or emoji dependencies).
-- **Design Tokens**: Solid flat color palette (`app.css`) using slate, zinc, and crimson accents with zero gradients.
+  - `App.svelte`: Main layout, view switching (Setup, Practice, Analytics), global keys.
+  - `Setup.svelte`: Mode tabs, with `StageOverview.svelte` (Guided) or `KanaGrid.svelte` (Free).
+  - `Practice.svelte`: Full-screen practice view, sized to the visible area so it fits above a phone keyboard.
+  - `Plate.svelte`: The porcelain plate. Its rim shows progress for each kana of the current stage. In practice, kana from earlier rows are labelled Review.
+  - `KanaDisplay.svelte`: The character on the plate, in handwritten, gothic or mincho type.
+  - `InputField.svelte`: Controlled input with immediate validation, inline red correction (`ソ = so`) and the Show answer button. It stays mounted between cards so phone keyboards stay open.
+  - `SessionBar.svelte`: Flat footer showing accuracy, streak, CPM, and most-missed kana.
+  - `Stats.svelte`: Analytics view, including `Heatmap.svelte` (accuracy per kana).
+  - `Settings.svelte`: Preferences, JSON backup and restore.
+  - `ThemeToggle.svelte`, `lib/components/Icon.svelte`: Theme switch and SVG icons.
+- **Design Tokens** (`app.css`): Blue-and-white porcelain in light mode and indigo in dark mode. Vermilion is reserved for mistakes.
+- **Type**: Klee One (headings and handwritten kana), Zen Kaku Gothic New (interface), Shippori Mincho (serif kana), loaded from Google Fonts with system fallbacks.
+- **Small Screens**: Below 700px the navigation moves to a bottom bar and Settings becomes a bottom sheet.

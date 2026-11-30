@@ -9,11 +9,12 @@ A fast, zero-click, keyboard-only Japanese Kana drill app inspired by the DJT Gu
 - **Full 250-Kana Inventory**: Complete Hiragana, Katakana, Dakuten, Handakuten, Yōon, and extended foreign Katakana (`vi`, `ti`, `fa`, `wi`, `di`, `she`, `che`, `je`, etc.).
 - **Zero-Click Keyboard Flow**: Keystrokes are validated instantly as you type with zero advance latency—no `Enter` key required.
 - **Micro-Leitner Dynamic Spaced Repetition**: In-session 5-box Leitner engine that adapts in real time to your speed and accuracy.
-- **Confusable Pair Detection**: Mistakes on visually similar characters (e.g. `シ` vs `ツ`, `ソ` vs `ン`, `わ` vs `れ`) immediately schedule the counterpart card for reinforcement.
-- **46 Bite-Sized Stages**: Carefully paced 3–6 character stages across both Hiragana and Katakana to eliminate cognitive overload.
+- **Confusable Pair Detection**: Mixing up visually similar characters (e.g. `シ` vs `ツ`, `ソ` vs `ン`, `わ` vs `れ`) shows the counterpart card next.
+- **Current-Stage Focus**: In Guided Mode, about 60% of cards come from the kana you are still learning.
+- **46 Bite-Sized Stages**: Carefully paced 3–9 character stages across both Hiragana and Katakana to eliminate cognitive overload.
 - **Speech & Audio**: Browser Web Speech API native Japanese pronunciation (`ja-JP`) and Web Audio sound feedback.
-- **Clean Flat Design**: Minimalist solid-color UI (no gradients), custom vector SVG icons, and light/dark theme support.
-- **Analytics & Heatmap**: Live CPM speed, streak counters, error confusion matrix, and accuracy heatmap with JSON backup and restore.
+- **Porcelain Design**: Each kana sits on a plate whose rim tracks your current row. Light and dark themes, custom SVG icons, and layouts for phones and desktops.
+- **Analytics & Heatmap**: Live CPM speed, streak counters, mistake patterns, and accuracy heatmap, with JSON backup and restore.
 
 ---
 
@@ -21,18 +22,19 @@ A fast, zero-click, keyboard-only Japanese Kana drill app inspired by the DJT Gu
 
 | Key | Action |
 | :--- | :--- |
-| `Space` | Start practice / Resume |
-| `Esc` | Pause practice / Close modal |
+| `Space` | Start practice |
+| `Esc` | Stop practice / Close settings / Leave analytics |
 | `a-z` | Type romaji (advances automatically on correct match) |
-| `Backspace` | Clear input or correction |
+| `Enter` | Show the answer (counts as a miss); press again to skip |
+| `Backspace` | Edit your input |
 
 ---
 
 ## Quick Start
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (v18+)
-- [pnpm](https://pnpm.io/) (v9+)
+- [Node.js](https://nodejs.org/) (v20+)
+- [pnpm](https://pnpm.io/) (version pinned in `package.json`)
 
 ### Installation & Development
 
@@ -67,9 +69,9 @@ pnpm preview
 
 ## Documentation
 
-Detailed architectural and curriculum references are available in [`docs/`](file:///home/greenaltambe/Projects/kanaPractice/docs/):
+Detailed architectural and curriculum references are available in [`docs/`](docs/):
 
-- [Architecture & Engine Overview](file:///home/greenaltambe/Projects/kanaPractice/docs/architecture.md): Micro-Leitner engine, scoring, weighted random selection, and store state machine.
-- [Curriculum & Stages](file:///home/greenaltambe/Projects/kanaPractice/docs/curriculum.md): Full 46-stage breakdown and unlock criteria.
-- [Dataset Specification](file:///home/greenaltambe/Projects/kanaPractice/docs/dataset.md): 250 kana items, accepted romanization spellings, and confusable groupings.
-- [Roadmap & TODO](file:///home/greenaltambe/Projects/kanaPractice/TODO.md): Planned future enhancements (stroke order animations, timeline charts, custom decks).
+- [Architecture & Engine Overview](docs/architecture.md): Micro-Leitner engine, scoring, weighted random selection, and store state machine.
+- [Curriculum & Stages](docs/curriculum.md): Full 46-stage breakdown and unlock criteria.
+- [Dataset Specification](docs/dataset.md): 250 kana items, accepted romanization spellings, and confusable groupings.
+- [Roadmap & TODO](TODO.md): Planned future enhancements (stroke order animations, timeline charts, custom decks).

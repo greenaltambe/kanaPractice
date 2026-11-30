@@ -1,8 +1,23 @@
 <script>
-  let { onCheckInput, onSkip, correction = null, disabled = false } = $props();
+  let { onCheckInput, onSkip, cardKey = 0, correction = null, disabled = false } = $props();
 
   let inputEl = $state(null);
   let value = $state('');
+
+  export function focus() {
+    inputEl?.focus();
+  }
+
+  function setValue(next) {
+    value = next;
+    if (inputEl) inputEl.value = next;
+  }
+
+  // The same input stays mounted for every card, so phone keyboards don't close
+  $effect(() => {
+    cardKey;
+    setValue('');
+  });
 
   // Keep auto-focused
   $effect(() => {
@@ -20,10 +35,9 @@
 
     const result = onCheckInput?.(clean);
     if (result && result.status === 'correct') {
-      value = '';
-      if (inputEl) {
-        inputEl.value = '';
-      }
+      setValue('');
+    } else if (result && result.status === 'trim') {
+      setValue(result.value);
     } else if (result && result.status === 'wrong') {
       // Auto-select text on wrong input so next keystroke overwrites it immediately
       if (inputEl) {
@@ -32,38 +46,68 @@
     }
   }
 
+  function skip() {
+    setValue('');
+    onSkip?.();
+    inputEl?.focus();
+  }
+
+  // Typing anywhere returns focus to the input, e.g. after clicking elsewhere on the page
+  function handleWindowKeyDown(e) {
+    if (disabled || !inputEl || document.activeElement === inputEl) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[a-z]$/i.test(e.key)) {
+      inputEl.focus();
+    }
+  }
+
   function handleKeyDown(e) {
     if (e.key === 'Enter') {
       e.preventDefault();
-      value = '';
-      if (inputEl) inputEl.value = '';
-      onSkip?.();
+      // A held key must not reveal the answer and skip past it in one go
+      if (e.repeat) return;
+      skip();
     }
   }
 </script>
 
+<svelte:window onkeydown={handleWindowKeyDown} />
+
 <div class="input-container">
+  <div class="correction-area" aria-live="assertive">
+    {#if correction}
+      <span class="correction-text" lang="ja">{correction}</span>
+    {/if}
+  </div>
+
   <input
     bind:this={inputEl}
     bind:value={value}
     type="text"
+    inputmode="url"
+    enterkeyhint="next"
     autocomplete="off"
     autocorrect="off"
     autocapitalize="off"
     spellcheck="false"
-    placeholder=""
+    aria-label="Type the reading in romaji"
+    placeholder="type romaji"
     {disabled}
     oninput={handleInput}
     onkeydown={handleKeyDown}
-    class="sleek-input"
+    class="answer-input"
     class:has-error={correction !== null}
   />
 
-  <div class="correction-area">
+  <!-- preventDefault on pointerdown keeps the input focused and the keyboard open -->
+  <button class="skip-btn" onpointerdown={(e) => e.preventDefault()} onclick={skip}>
     {#if correction}
-      <span class="correction-text fade-in">{correction}</span>
+      <span>Next card</span>
+    {:else}
+      <span>Show answer <small>(counts as a miss)</small></span>
     {/if}
-  </div>
+    <kbd>Enter</kbd>
+  </button>
 </div>
 
 <style>
@@ -71,46 +115,74 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin: 1.25rem 0 0.5rem 0;
     width: 100%;
   }
 
-  .sleek-input {
-    width: 180px;
-    height: 48px;
-    padding: 0 12px;
-    font-size: 1.5rem;
-    font-family: var(--font-mono);
-    text-align: center;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.1s ease;
-  }
-
-  .sleek-input:focus {
-    border-color: var(--text);
-  }
-
-  .sleek-input.has-error {
-    border-color: var(--error);
-    background: var(--error-bg);
-  }
-
   .correction-area {
-    min-height: 28px;
-    margin-top: 8px;
+    min-height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
   }
 
   .correction-text {
-    font-family: var(--font-mono);
+    padding: 2px 16px;
+    border-radius: 999px;
+    background: var(--shu-wash);
+    color: var(--shu);
     font-size: 1.15rem;
-    font-weight: 600;
-    color: var(--error);
+    font-weight: 700;
+  }
+
+  .answer-input {
+    width: min(100%, 280px);
+    height: 56px;
+    margin-top: 6px;
+    padding: 0 16px;
+    font-size: 1.6rem;
+    font-weight: 500;
+    text-align: center;
+    background: var(--surface);
+    border: 2px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    outline: none;
+  }
+
+  .answer-input::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+    font-size: 1.05rem;
+    font-weight: 400;
+  }
+
+  .answer-input:focus {
+    border-color: var(--cobalt);
+  }
+
+  .answer-input.has-error {
+    border-color: var(--shu);
+  }
+
+  .skip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    margin-top: 4px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .skip-btn small {
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+
+  .skip-btn:hover {
+    color: var(--text);
+    background: var(--wash);
   }
 </style>

@@ -3,7 +3,7 @@
   import { getAllKana } from '../lib/data/index.js';
   import Icon from '../lib/components/Icon.svelte';
 
-  let { stats = {}, onResetStats } = $props();
+  let { stats = {}, onResetStats, onStartPractice } = $props();
 
   const allKana = getAllKana();
 
@@ -19,7 +19,7 @@
     return totalReviews > 0 ? Math.round((totalCorrect / totalReviews) * 100) : 0;
   });
 
-  let masteredCount = $derived.by(() => {
+  let strongCount = $derived.by(() => {
     return Object.values(stats).filter(s => (s.box || 1) >= 4 && s.totalSeen >= 3).length;
   });
 
@@ -27,7 +27,7 @@
     const list = [];
     for (const item of allKana) {
       const s = stats[item.kana];
-      if (s && s.totalSeen >= 2) {
+      if (s && s.totalSeen >= 2 && s.totalCorrect < s.totalSeen) {
         const accuracy = Math.round((s.totalCorrect / s.totalSeen) * 100);
         list.push({
           kana: item.kana,
@@ -60,275 +60,248 @@
   });
 </script>
 
-<div class="stats-dashboard">
-  <div class="stats-header">
-    <h2>Performance & Mastery</h2>
-  </div>
+<div class="stats">
+  <h1>Your progress</h1>
 
-  <!-- Metric Summary -->
-  <div class="metrics-grid">
-    <div class="metric-card">
-      <span class="metric-label">Reviews</span>
-      <span class="metric-val">{totalReviews}</span>
+  {#if totalReviews === 0}
+    <div class="empty">
+      <p>No answers yet. Practice a few cards and your accuracy, weak spots and mix-ups will show up here.</p>
+      <button class="btn-primary" onclick={onStartPractice}>Start practicing</button>
     </div>
-
-    <div class="metric-card">
-      <span class="metric-label">Accuracy</span>
-      <span class="metric-val" style:color={overallAccuracy >= 80 ? 'var(--success)' : 'var(--text)'}>
-        {overallAccuracy}%
-      </span>
-    </div>
-
-    <div class="metric-card">
-      <span class="metric-label">Mastered</span>
-      <span class="metric-val">{masteredCount} <small>/ {allKana.length}</small></span>
-    </div>
-  </div>
-
-  <!-- Weakest Kana -->
-  {#if weakestKanaList.length > 0}
-    <div class="section-card">
-      <h3>Needs Practice (Lowest Accuracy)</h3>
-      <div class="weakness-table">
-        {#each weakestKanaList as item}
-          <div class="weakness-row">
-            <span class="w-glyph">{item.kana}</span>
-            <span class="w-romaji">{item.romaji}</span>
-            <div class="w-bar-track">
-              <div 
-                class="w-bar-fill" 
-                style:width={`${item.accuracy}%`}
-                style:background={item.accuracy < 50 ? 'var(--error)' : 'var(--text-muted)'}
-              ></div>
-            </div>
-            <span class="w-acc">{item.accuracy}%</span>
-            <span class="w-count">{item.wrong} misses / {item.seen}</span>
-          </div>
-        {/each}
+  {:else}
+    <dl class="totals">
+      <div>
+        <dt>Answers</dt>
+        <dd>{totalReviews.toLocaleString()}</dd>
       </div>
+      <div>
+        <dt>Accuracy</dt>
+        <dd>{overallAccuracy}%</dd>
+      </div>
+      <div>
+        <dt>Fast recall</dt>
+        <dd>{strongCount}<small> of {allKana.length}</small></dd>
+        <dd class="note">answered quickly, several times</dd>
+      </div>
+    </dl>
+  {/if}
+
+  {#if weakestKanaList.length > 0 || confusionList.length > 0}
+    <div class="trouble">
+      {#if weakestKanaList.length > 0}
+        <section class="panel">
+          <h2>Needs practice</h2>
+          <ul class="weak">
+            {#each weakestKanaList as item}
+              <li>
+                <span class="glyph" lang="ja">{item.kana}</span>
+                <span class="romaji">{item.romaji}</span>
+                <span class="track"><span class:low={item.accuracy < 50} style:width={`${item.accuracy}%`}></span></span>
+                <span class="percent">{item.accuracy}%</span>
+                <span class="misses">{item.wrong} missed of {item.seen}</span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
+      {#if confusionList.length > 0}
+        <section class="panel">
+          <h2>Mix-ups</h2>
+          <ul class="mixups">
+            {#each confusionList as item}
+              <li>
+                <span class="glyph" lang="ja">{item.kana}</span>
+                <span>typed as <strong>{item.typed}</strong></span>
+                <span class="times">{item.count}&times;</span>
+              </li>
+            {/each}
+          </ul>
+        </section>
+      {/if}
     </div>
   {/if}
 
-  <!-- Confusion Patterns -->
-  {#if confusionList.length > 0}
-    <div class="section-card">
-      <h3>Mistake Patterns</h3>
-      <div class="confusion-grid">
-        {#each confusionList as item}
-          <div class="confusion-card">
-            <span class="c-target">{item.kana}</span>
-            <span class="c-arrow">&rarr;</span>
-            <span class="c-typed">{item.typed}</span>
-            <span class="c-badge">{item.count}&times;</span>
-          </div>
-        {/each}
-      </div>
-    </div>
-  {/if}
-
-  <!-- Accuracy Heatmap -->
-  <div class="section-card">
-    <h3>Kana Accuracy Map</h3>
+  <section class="panel">
+    <h2>Kana chart</h2>
     <Heatmap {stats} />
-  </div>
+  </section>
 
-  <div class="stats-footer">
-    <button class="reset-stats-btn" onclick={onResetStats}>
-      <Icon name="rotateCcw" size={13} />
-      <span>Reset Progress</span>
+  {#if totalReviews > 0}
+    <button class="btn-quiet reset-stats-btn" onclick={onResetStats}>
+      <Icon name="rotateCcw" size={14} />
+      <span>Reset progress</span>
     </button>
-  </div>
+  {/if}
 </div>
 
 <style>
-  .stats-dashboard {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 4rem 1rem;
+  .stats {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 20px;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+
+  h1 {
+    font-size: 1.7rem;
   }
 
   h2 {
     font-size: 1.15rem;
-    color: var(--text);
-    font-weight: 600;
+    margin-bottom: 14px;
   }
 
-  h3 {
-    font-size: 0.9rem;
-    color: var(--text);
-    font-weight: 600;
-    margin-bottom: 10px;
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    max-width: 52ch;
   }
 
-  .metrics-grid {
+  .totals {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-
-  .metric-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .metric-label {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    font-weight: 500;
-  }
-
-  .metric-val {
-    font-size: 1.6rem;
-    font-weight: 600;
-    font-family: var(--font-mono);
-    color: var(--text);
-  }
-
-  .metric-val small {
-    font-size: 0.85rem;
-    color: var(--text-faint);
-    font-weight: 400;
-  }
-
-  .section-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 14px 16px;
-  }
-
-  .weakness-table {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .weakness-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.85rem;
-    padding: 2px 0;
-  }
-
-  .w-glyph {
-    font-family: var(--font-jp-sans);
-    font-size: 1.25rem;
-    font-weight: 600;
-    width: 28px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 18px 8px;
+    border-radius: var(--radius-lg);
+    background: var(--cobalt);
+    color: var(--on-cobalt);
     text-align: center;
   }
 
-  .w-romaji {
-    font-family: var(--font-mono);
-    color: var(--text-muted);
-    width: 40px;
-  }
-
-  .w-bar-track {
-    flex: 1;
-    height: 4px;
-    background: var(--bg-subtle);
-    border-radius: var(--radius-full);
-    overflow: hidden;
-  }
-
-  .w-bar-fill {
-    height: 100%;
-    border-radius: var(--radius-full);
-  }
-
-  .w-acc {
-    font-weight: 600;
-    font-family: var(--font-mono);
-    width: 40px;
-    text-align: right;
-    font-size: 0.8rem;
-  }
-
-  .w-count {
-    font-size: 0.75rem;
-    color: var(--text-faint);
-    width: 100px;
-    font-family: var(--font-mono);
-  }
-
-  .confusion-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 6px;
-  }
-
-  .confusion-card {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--bg-subtle);
-    padding: 6px 10px;
-    border-radius: var(--radius-xs);
-    font-size: 0.85rem;
-  }
-
-  .c-target {
-    font-family: var(--font-jp-sans);
-    font-size: 1.15rem;
-    font-weight: 600;
-    color: var(--primary);
-  }
-
-  .c-arrow {
-    font-size: 0.75rem;
-    color: var(--text-faint);
-  }
-
-  .c-typed {
-    font-family: var(--font-mono);
-    font-weight: 600;
+  :global([data-theme="dark"]) .totals {
+    background: var(--wash);
     color: var(--text);
   }
 
-  .c-badge {
-    margin-left: auto;
-    font-size: 0.7rem;
-    font-family: var(--font-mono);
+  dt {
+    font-size: 0.8rem;
+    opacity: 0.85;
+  }
+
+  dd {
+    font-size: clamp(1.5rem, 6vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  dd.note {
+    padding: 0 4px;
+    font-size: 0.72rem;
+    font-weight: 400;
+    line-height: 1.3;
+    opacity: 0.9;
+  }
+
+  dd small {
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+
+  .trouble {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    align-items: start;
+    gap: 20px;
+  }
+
+  .panel {
+    padding: 18px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .weak li {
+    display: grid;
+    grid-template-columns: 2.6em 2.6em 1fr auto;
+    align-items: center;
+    column-gap: 10px;
+  }
+
+  .glyph {
+    font-family: var(--font-brush);
+    font-size: 1.35rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .romaji,
+  .misses {
+    font-size: 0.8rem;
     color: var(--text-muted);
   }
 
-  .stats-footer {
+  .track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--wash);
+    overflow: hidden;
+  }
+
+  .track span {
+    display: block;
+    height: 100%;
+    background: var(--cobalt);
+  }
+
+  .track span.low {
+    background: var(--shu);
+  }
+
+  .percent {
+    min-width: 3em;
+    text-align: right;
+    font-weight: 700;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .misses {
+    grid-column: 3 / -1;
+    margin-top: -4px;
+  }
+
+  .mixups li {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mixups li:last-child {
+    border-bottom: none;
+  }
+
+  .mixups .glyph {
+    min-width: 2.2em;
+  }
+
+  .mixups strong {
+    color: var(--shu);
+  }
+
+  .times {
+    margin-left: auto;
+    color: var(--text-muted);
+    font-size: 0.85rem;
   }
 
   .reset-stats-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-    background: var(--surface);
-    padding: 6px 12px;
-    border-radius: var(--radius-xs);
-    font-size: 0.8rem;
-    font-weight: 500;
-    transition: all 0.1s ease;
-  }
-
-  .reset-stats-btn:hover {
-    color: var(--error);
-    border-color: var(--error);
-  }
-
-  @media (max-width: 600px) {
-    .metrics-grid {
-      grid-template-columns: 1fr;
-    }
+    align-self: center;
+    color: var(--shu);
   }
 </style>

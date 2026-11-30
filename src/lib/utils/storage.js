@@ -8,7 +8,7 @@ export function loadFromStorage(key, defaultValue) {
   try {
     const raw = localStorage.getItem(key);
     if (raw === null) return defaultValue;
-    return JSON.parse(raw);
+    return JSON.parse(raw) ?? defaultValue;
   } catch (err) {
     console.error(`Failed to load from localStorage [${key}]:`, err);
     return defaultValue;
@@ -51,14 +51,15 @@ export function exportAllData() {
 export function importAllData(jsonString) {
   try {
     const parsed = JSON.parse(jsonString);
-    if (!parsed || typeof parsed !== 'object') {
-      throw new Error('Invalid JSON format');
+    const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+    if (!isObject(parsed) || (!isObject(parsed.settings) && !isObject(parsed.stats))) {
+      throw new Error('Not a Kana Practice backup');
     }
 
-    if (parsed.settings) {
+    if (isObject(parsed.settings)) {
       saveToStorage(STORAGE_KEYS.SETTINGS, parsed.settings);
     }
-    if (parsed.stats) {
+    if (isObject(parsed.stats)) {
       saveToStorage(STORAGE_KEYS.STATS, parsed.stats);
     }
     if (parsed.sessionHistory) {

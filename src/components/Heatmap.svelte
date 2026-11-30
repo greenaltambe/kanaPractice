@@ -1,9 +1,37 @@
 <script>
-  import { getAllKana } from '../lib/data/index.js';
+  import { hiraganaGroups, katakanaGroups } from '../lib/data/index.js';
 
   let { stats = {} } = $props();
 
-  const allKanaList = getAllKana();
+  const vowels = ['a', 'i', 'u', 'e', 'o'];
+  const groupTitles = {
+    basic: 'Basic',
+    dakuten: 'Voiced',
+    handakuten: 'Half-voiced',
+    yoon: 'Combinations',
+    extended: 'Foreign sounds',
+  };
+
+  // Lay kana out as the traditional chart does: one row per consonant, columns by vowel
+  function toChart(group) {
+    const columns = group.type === 'yoon' ? ['a', 'u', 'o'] : group.type === 'extended' ? null : vowels;
+    const rows = [];
+    for (const char of group.chars) {
+      const key = char.romaji[0] === 'n' ? 'n' : char.row;
+      if (rows.at(-1)?.key !== key) rows.push({ key, cells: [] });
+      const column = columns ? Math.max(0, columns.indexOf(char.romaji[0].at(-1))) + 1 : null;
+      rows.at(-1).cells.push({ ...char, column });
+    }
+    return { title: groupTitles[group.type], columns: columns?.length ?? 6, rows };
+  }
+
+  const charts = {
+    Hiragana: hiraganaGroups.map(toChart),
+    Katakana: katakanaGroups.map(toChart),
+  };
+
+  let script = $state('Hiragana');
+  let selected = $state(null);
 
   function getAccuracy(kana) {
     const s = stats[kana];
@@ -18,119 +46,172 @@
     if (acc >= 50) return 'weak';
     return 'critical';
   }
+
+  function describe(item) {
+    const s = stats[item.kana];
+    return s?.totalSeen
+      ? `${s.totalCorrect} of ${s.totalSeen} correct`
+      : 'not practiced yet';
+  }
 </script>
 
-<div class="heatmap-container">
-  <div class="heatmap-legend">
-    <span class="legend-item"><span class="swatch unseen"></span> Unseen</span>
-    <span class="legend-item"><span class="swatch critical"></span> &lt;50%</span>
-    <span class="legend-item"><span class="swatch weak"></span> 50-70%</span>
-    <span class="legend-item"><span class="swatch good"></span> 70-85%</span>
-    <span class="legend-item"><span class="swatch great"></span> 85%+</span>
+<div class="chart">
+  <div class="toolbar">
+    <div class="segmented" role="group" aria-label="Script">
+      {#each Object.keys(charts) as name}
+        <button class:active={script === name} aria-pressed={script === name} onclick={() => { script = name; selected = null; }}>
+          {name}
+        </button>
+      {/each}
+    </div>
+    <ul class="legend">
+      <li><span class="swatch unseen"></span>Not practiced</li>
+      <li><span class="swatch critical"></span>Under 50%</li>
+      <li><span class="swatch weak"></span>50 to 69%</li>
+      <li><span class="swatch good"></span>70 to 84%</li>
+      <li><span class="swatch great"></span>85% and up</li>
+    </ul>
   </div>
 
-  <div class="heatmap-grid">
-    {#each allKanaList as item}
-      {@const acc = getAccuracy(item.kana)}
-      {@const colorClass = getColorClass(acc)}
-      <div 
-        class={`cell ${colorClass}`}
-        title={`${item.kana} (${item.romaji.join(', ')}) — ${acc !== null ? `${acc}% (${stats[item.kana]?.totalCorrect}/${stats[item.kana]?.totalSeen})` : 'Not practiced'}`}
-      >
-        <span class="glyph">{item.kana}</span>
-        <span class="acc-text">{acc !== null ? `${acc}%` : ''}</span>
-      </div>
+  <p class="detail" aria-live="polite">
+    {#if selected}
+      <strong lang="ja">{selected.kana}</strong> {selected.romaji.join(' or ')}, {describe(selected)}
+    {:else}
+      Select a kana to see its record.
+    {/if}
+  </p>
+
+  <div class="groups">
+    {#each charts[script] as group}
+      <section>
+        <h4>{group.title}</h4>
+        {#each group.rows as row}
+          <div class="row" style:--columns={group.columns}>
+            {#each row.cells as item (item.kana)}
+              {@const acc = getAccuracy(item.kana)}
+              <button
+                class={`cell ${getColorClass(acc)}`}
+                class:selected={selected?.kana === item.kana}
+                style:grid-column={item.column}
+                title={`${item.kana} (${item.romaji.join(', ')}): ${describe(item)}`}
+                onclick={() => selected = item}
+              >
+                <span class="glyph" lang="ja">{item.kana}</span>
+                <span class="acc">{acc !== null ? `${acc}%` : item.romaji[0]}</span>
+              </button>
+            {/each}
+          </div>
+        {/each}
+      </section>
     {/each}
   </div>
 </div>
 
 <style>
-  .heatmap-container {
+  .chart {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
 
-  .heatmap-legend {
+  .toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    list-style: none;
     font-size: 0.75rem;
     color: var(--text-muted);
-    flex-wrap: wrap;
   }
 
-  .legend-item {
+  .legend li {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
   }
 
   .swatch {
-    width: 10px;
-    height: 10px;
-    border-radius: var(--radius-xs);
-    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
   }
 
-  .heatmap-grid {
+  .detail {
+    min-height: 1.6em;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .detail strong {
+    margin-right: 4px;
+    font-size: 1.2rem;
+    color: var(--text);
+  }
+
+  /* Columns pack the short tables under each other */
+  .groups {
+    columns: 3 250px;
+    column-gap: 24px;
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 22px;
+    break-inside: avoid;
+  }
+
+  h4 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .row {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-    gap: 4px;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: 5px;
   }
 
   .cell {
-    aspect-ratio: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-xs);
-    border: 1px solid var(--border);
-    cursor: default;
+    min-height: 48px;
+    padding: 3px 0;
+    border-radius: var(--radius-sm);
+    line-height: 1.2;
+  }
+
+  .cell.selected {
+    outline: 3px solid var(--text);
+    outline-offset: 1px;
   }
 
   .glyph {
-    font-family: var(--font-jp-sans);
-    font-size: 1.1rem;
-    font-weight: 500;
-    line-height: 1;
+    font-family: var(--font-brush);
+    font-size: 1.2rem;
+    font-weight: 600;
+    white-space: nowrap;
   }
 
-  .acc-text {
-    font-size: 0.6rem;
-    font-family: var(--font-mono);
-    line-height: 1;
-    margin-top: 2px;
+  .acc {
+    font-size: 0.65rem;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* Plain Solid Colors */
-  .unseen {
-    background: var(--bg-subtle);
-    color: var(--text-faint);
-  }
-
-  .great {
-    background: #16a34a;
-    color: #ffffff;
-    border-color: #15803d;
-  }
-
-  .good {
-    background: #ca8a04;
-    color: #ffffff;
-    border-color: #a16207;
-  }
-
-  .weak {
-    background: #ea580c;
-    color: #ffffff;
-    border-color: #c2410c;
-  }
-
-  .critical {
-    background: #dc2626;
-    color: #ffffff;
-    border-color: #b91c1c;
-  }
+  .unseen { border: 1.5px dashed var(--track); color: var(--text-muted); }
+  .critical { background: var(--shu); color: var(--surface); }
+  .weak { background: var(--amber); color: var(--amber-ink); }
+  .good { background: var(--line-strong); color: var(--text); }
+  .great { background: var(--cobalt); color: var(--on-cobalt); }
 </style>

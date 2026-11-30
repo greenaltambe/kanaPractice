@@ -13,7 +13,8 @@ const DEFAULT_SETTINGS = {
 };
 
 function createSettingsStore() {
-  const initial = loadFromStorage(STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
+  // Saved or imported settings may be missing keys
+  const initial = { ...DEFAULT_SETTINGS, ...loadFromStorage(STORAGE_KEYS.SETTINGS, {}) };
   const { subscribe, set, update } = writable(initial);
 
   // Apply theme on initial load

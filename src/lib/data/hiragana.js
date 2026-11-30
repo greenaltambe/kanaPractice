@@ -81,8 +81,8 @@ export const hiraganaGroups = [
       { kana: 'ぞ', romaji: ['zo'], row: 'za' },
 
       { kana: 'だ', romaji: ['da'], row: 'da' },
-      { kana: 'ぢ', romaji: ['di', 'ji'], row: 'da' },
-      { kana: 'づ', romaji: ['du', 'zu'], row: 'da' },
+      { kana: 'ぢ', romaji: ['di', 'ji', 'dzi'], row: 'da' },
+      { kana: 'づ', romaji: ['du', 'zu', 'dzu'], row: 'da' },
       { kana: 'で', romaji: ['de'], row: 'da' },
       { kana: 'ど', romaji: ['do'], row: 'da' },
 
@@ -120,9 +120,9 @@ export const hiraganaGroups = [
       { kana: 'しゅ', romaji: ['shu', 'syu'], row: 'sha' },
       { kana: 'しょ', romaji: ['sho', 'syo'], row: 'sha' },
 
-      { kana: 'ちゃ', romaji: ['cha', 'tya'], row: 'cha' },
-      { kana: 'ちゅ', romaji: ['chu', 'tyu'], row: 'cha' },
-      { kana: 'ちょ', romaji: ['cho', 'tyo'], row: 'cha' },
+      { kana: 'ちゃ', romaji: ['cha', 'tya', 'cya'], row: 'cha' },
+      { kana: 'ちゅ', romaji: ['chu', 'tyu', 'cyu'], row: 'cha' },
+      { kana: 'ちょ', romaji: ['cho', 'tyo', 'cyo'], row: 'cha' },
 
       { kana: 'にゃ', romaji: ['nya'], row: 'nya' },
       { kana: 'にゅ', romaji: ['nyu'], row: 'nya' },

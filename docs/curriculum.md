@@ -1,6 +1,8 @@
 # Curriculum & Stage Progression
 
-To prevent cognitive overload, the learning pathway is split into **46 bite-sized stages**, each introducing **3 to 6 characters**.
+To prevent cognitive overload, the learning pathway is split into **46 bite-sized stages**, each introducing **3 to 9 characters**.
+
+The tables below mirror `src/lib/data/stages.js`.
 
 ---
 
@@ -15,63 +17,63 @@ Our 46-stage pathway enforces a steady cognitive load:
 
 ---
 
-## 2. Hiragana Stages (Stages 1 – 20)
+## 2. Hiragana (Stages 1 – 20)
 
-| Stage | Name | Characters | Count | Notes |
+| Stage | Name | Characters | Count | Sounds |
 | :--- | :--- | :--- | :--- | :--- |
-| **1** | A-Row | あ, い, う, え, お | 5 | Foundation vowels |
-| **2** | Ka-Row | か, き, く, け, こ | 5 | K-sounds |
-| **3** | Sa-Row | さ, し, す, せ, そ | 5 | S-sounds (includes *shi*) |
-| **4** | Ta-Row | た, ち, つ, て, と | 5 | T-sounds (includes *chi*, *tsu*) |
-| **5** | Na-Row | な, に, ぬ, ね, の | 5 | N-sounds |
-| **6** | Ha-Row | は, ひ, ふ, へ, ほ | 5 | H-sounds (includes *fu*) |
-| **7** | Ma-Row | ま, み, む, め, も | 5 | M-sounds |
-| **8** | Ya-Row & N | や, ゆ, よ, ん | 4 | Y-sounds and nasal *n* |
-| **9** | Ra-Row & Wa-Row | ら, り, る, れ, ろ, わ, を | 7 | R-sounds, *wa*, and particle *wo* |
-| **10** | Ga-Row | が, ぎ, ぐ, げ, ご | 5 | G-sounds (k-dakuten) |
-| **11** | Za-Row | ざ, じ, ず, ぜ, ぞ | 5 | Z-sounds (includes *ji*) |
-| **12** | Da-Row | だ, ぢ, づ, で, ど | 5 | D-sounds (includes *ji*, *zu*) |
-| **13** | Ba-Row | ば, び, ぶ, べ, ぼ | 5 | B-sounds (h-dakuten) |
-| **14** | Pa-Row | ぱ, ぴ, ぷ, ぺ, ぽ | 5 | P-sounds (handakuten) |
-| **15** | Kya, Sha Rows | きゃ, きゅ, きょ, しゃ, しゅ, しょ | 6 | First yōon contracted sounds |
-| **16** | Cha, Nya Rows | ちゃ, ちゅ, ちょ, にゃ, にゅ, にょ | 6 | Contracted sounds |
-| **17** | Hya, Mya Rows | ひゃ, ひゅ, ひょ, みゃ, みゅ, みょ | 6 | Contracted sounds |
-| **18** | Rya, Gya Rows | りゃ, りゅ, りょ, ぎゃ, ぎゅ, ぎょ | 6 | Contracted sounds |
-| **19** | Ja, Dya Rows | じゃ, じゅ, じょ, ぢゃ, ぢゅ, ぢょ | 6 | Voiced contracted sounds |
-| **20** | Bya, Pya Rows | びゃ, びゅ, びょ, ぴゃ, ぴゅ, ぴょ | 6 | Voiced/plosive contracted sounds |
+| **1** | Hiragana: Vowels (あ行) | あ, い, う, え, お | 5 | *a, i, u, e, o* |
+| **2** | Hiragana: K-Row (か行) | か, き, く, け, こ | 5 | *ka, ki, ku, ke, ko* |
+| **3** | Hiragana: S-Row (さ行) | さ, し, す, せ, そ | 5 | *sa, shi, su, se, so* |
+| **4** | Hiragana: T-Row (た行) | た, ち, つ, て, と | 5 | *ta, chi, tsu, te, to* |
+| **5** | Hiragana: N-Row (な行) | な, に, ぬ, ね, の | 5 | *na, ni, nu, ne, no* |
+| **6** | Hiragana: H-Row (は行) | は, ひ, ふ, へ, ほ | 5 | *ha, hi, fu, he, ho* |
+| **7** | Hiragana: M-Row (ま行) | ま, み, む, め, も | 5 | *ma, mi, mu, me, mo* |
+| **8** | Hiragana: Y-Row (や行) | や, ゆ, よ | 3 | *ya, yu, yo* |
+| **9** | Hiragana: R-Row (ら行) | ら, り, る, れ, ろ | 5 | *ra, ri, ru, re, ro* |
+| **10** | Hiragana: W-Row & N (わ行・ん) | わ, を, ん | 3 | *wa, wo, n* |
+| **11** | Hiragana: G-Row (が行) | が, ぎ, ぐ, げ, ご | 5 | *ga, gi, gu, ge, go* |
+| **12** | Hiragana: Z-Row (ざ行) | ざ, じ, ず, ぜ, ぞ | 5 | *za, ji, zu, ze, zo* |
+| **13** | Hiragana: D-Row (だ行) | だ, ぢ, づ, で, ど | 5 | *da, di, du, de, do* |
+| **14** | Hiragana: B-Row (ば行) | ば, び, ぶ, べ, ぼ | 5 | *ba, bi, bu, be, bo* |
+| **15** | Hiragana: P-Row (ぱ行) | ぱ, ぴ, ぷ, ぺ, ぽ | 5 | *pa, pi, pu, pe, po* |
+| **16** | Hiragana Combinations: kya & sha (きゃ・しゃ) | きゃ, きゅ, きょ, しゃ, しゅ, しょ | 6 | *kya, kyu, kyo, sha, shu, sho* |
+| **17** | Hiragana Combinations: cha & nya (ちゃ・にゃ) | ちゃ, ちゅ, ちょ, にゃ, にゅ, にょ | 6 | *cha, chu, cho, nya, nyu, nyo* |
+| **18** | Hiragana Combinations: hya, mya & rya (ひゃ・みゃ・りゃ) | ひゃ, ひゅ, ひょ, みゃ, みゅ, みょ, りゃ, りゅ, りょ | 9 | *hya, hyu, hyo, mya, myu, myo, rya, ryu, ryo* |
+| **19** | Hiragana Combinations: gya, ja & dya (ぎゃ・じゃ・ぢゃ) | ぎゃ, ぎゅ, ぎょ, じゃ, じゅ, じょ, ぢゃ, ぢゅ, ぢょ | 9 | *gya, gyu, gyo, ja, ju, jo, dya, dyu, dyo* |
+| **20** | Hiragana Combinations: bya & pya (びゃ・ぴゃ) | びゃ, びゅ, びょ, ぴゃ, ぴゅ, ぴょ | 6 | *bya, byu, byo, pya, pyu, pyo* |
 
 ---
 
-## 3. Katakana Stages (Stages 21 – 46)
+## 3. Katakana (Stages 21 – 46)
 
-| Stage | Name | Characters | Count | Notes |
+| Stage | Name | Characters | Count | Sounds |
 | :--- | :--- | :--- | :--- | :--- |
-| **21** | K-A-Row | ア, イ, ウ, エ, オ | 5 | Katakana vowels |
-| **22** | K-Ka-Row | カ, キ, ク, ケ, コ | 5 | K-sounds |
-| **23** | K-Sa-Row | サ, シ, ス, セ, ソ | 5 | High visual confusion (`シ` vs `ソ`) |
-| **24** | K-Ta-Row | タ, チ, ツ, テ, ト | 5 | High visual confusion (`ツ` vs `シ`) |
-| **25** | K-Na-Row | ナ, ニ, ヌ, ネ, ノ | 5 | N-sounds |
-| **26** | K-Ha-Row | ハ, ヒ, フ, ヘ, ホ | 5 | H-sounds |
-| **27** | K-Ma-Row | マ, ミ, ム, メ, モ | 5 | M-sounds |
-| **28** | K-Ya-Row & N | ヤ, ユ, ヨ, ン | 4 | High visual confusion (`ン` vs `ソ`/`シ`) |
-| **29** | K-Ra-Row & Wa-Row | ラ, リ, ル, レ, ロ, ワ, ヲ | 7 | R-sounds, *wa*, and *wo* |
-| **30** | K-Ga-Row | ガ, ギ, グ, ゲ, ゴ | 5 | G-sounds |
-| **31** | K-Za-Row | ザ, ジ, ズ, ゼ, ゾ | 5 | Z-sounds |
-| **32** | K-Da-Row | ダ, ヂ, ヅ, デ, ド | 5 | D-sounds |
-| **33** | K-Ba-Row | バ, ビ, ブ, ベ, ボ | 5 | B-sounds |
-| **34** | K-Pa-Row | パ, ピ, プ, ペ, ポ | 5 | P-sounds |
-| **35** | K-Kya, Sha Rows | キャ, キュ, キョ, シャ, シュ, ショ | 6 | Contracted sounds |
-| **36** | K-Cha, Nya Rows | チャ, チュ, チョ, ニャ, ニュ, ニョ | 6 | Contracted sounds |
-| **37** | K-Hya, Mya Rows | ヒャ, ヒュ, ヒョ, ミャ, ミュ, ミョ | 6 | Contracted sounds |
-| **38** | K-Rya, Gya Rows | リャ, リュ, リョ, ギャ, ギュ, ギョ | 6 | Contracted sounds |
-| **39** | K-Ja, Dya Rows | ジャ, ジュ, ジョ, ヂャ, ヂュ, ヂョ | 6 | Voiced contracted sounds |
-| **40** | K-Bya, Pya Rows | ビャ, ビュ, ビョ, ピャ, ピュ, ピョ | 6 | Voiced/plosive contracted sounds |
-| **41** | V-Sounds | ヴァ, ヴィ, ヴ, ヴェ, ヴォ, ヴュ | 6 | Extended foreign loan words (*va, vi, vu, ve, vo, vyu*) |
-| **42** | F-Sounds | ファ, フィ, フェ, フォ, フュ | 5 | Extended foreign loan words (*fa, fi, fe, fo, fyu*) |
-| **43** | W-Sounds | ウィ, ウェ, ウォ | 3 | Extended foreign loan words (*wi, we, wo*) |
-| **44** | T-Sounds | ティ, トゥ, テュ | 3 | Extended foreign loan words (*ti, tu, tyu*) |
-| **45** | D-Sounds | ディ, ドゥ, デュ | 3 | Extended foreign loan words (*di, du, dyu*) |
-| **46** | Extended Blends | シェ, チェ, ジェ, ツァ, ツィ, ツェ, ツォ, クァ, クィ, クェ, クォ, グァ, イェ, スィ, ズィ, ホゥ | 16 | Modern loan syllables (*she, che, je, tsa, kwa, ye, etc.*) |
+| **21** | Katakana: Vowels (ア行) | ア, イ, ウ, エ, オ | 5 | *a, i, u, e, o* |
+| **22** | Katakana: K-Row (カ行) | カ, キ, ク, ケ, コ | 5 | *ka, ki, ku, ke, ko* |
+| **23** | Katakana: S-Row (サ行) | サ, シ, ス, セ, ソ | 5 | *sa, shi, su, se, so* |
+| **24** | Katakana: T-Row (タ行) | タ, チ, ツ, テ, ト | 5 | *ta, chi, tsu, te, to* |
+| **25** | Katakana: N-Row (ナ行) | ナ, ニ, ヌ, ネ, ノ | 5 | *na, ni, nu, ne, no* |
+| **26** | Katakana: H-Row (ハ行) | ハ, ヒ, フ, ヘ, ホ | 5 | *ha, hi, fu, he, ho* |
+| **27** | Katakana: M-Row (マ行) | マ, ミ, ム, メ, モ | 5 | *ma, mi, mu, me, mo* |
+| **28** | Katakana: Y-Row (ヤ行) | ヤ, ユ, ヨ | 3 | *ya, yu, yo* |
+| **29** | Katakana: R-Row (ラ行) | ラ, リ, ル, レ, ロ | 5 | *ra, ri, ru, re, ro* |
+| **30** | Katakana: W-Row & N (ワ行・ン) | ワ, ヲ, ン | 3 | *wa, wo, n* |
+| **31** | Katakana: G-Row (ガ行) | ガ, ギ, グ, ゲ, ゴ | 5 | *ga, gi, gu, ge, go* |
+| **32** | Katakana: Z-Row (ザ行) | ザ, ジ, ズ, ゼ, ゾ | 5 | *za, ji, zu, ze, zo* |
+| **33** | Katakana: D-Row (ダ行) | ダ, ヂ, ヅ, デ, ド | 5 | *da, di, du, de, do* |
+| **34** | Katakana: B-Row (バ行) | バ, ビ, ブ, ベ, ボ | 5 | *ba, bi, bu, be, bo* |
+| **35** | Katakana: P-Row (パ行) | パ, ピ, プ, ペ, ポ | 5 | *pa, pi, pu, pe, po* |
+| **36** | Katakana Combinations: kya & sha (キャ・シャ) | キャ, キュ, キョ, シャ, シュ, ショ | 6 | *kya, kyu, kyo, sha, shu, sho* |
+| **37** | Katakana Combinations: cha & nya (チャ・ニャ) | チャ, チュ, チョ, ニャ, ニュ, ニョ | 6 | *cha, chu, cho, nya, nyu, nyo* |
+| **38** | Katakana Combinations: hya, mya & rya (ヒャ・ミャ・リャ) | ヒャ, ヒュ, ヒョ, ミャ, ミュ, ミョ, リャ, リュ, リョ | 9 | *hya, hyu, hyo, mya, myu, myo, rya, ryu, ryo* |
+| **39** | Katakana Combinations: gya, ja & dya (ギャ・ジャ・ヂャ) | ギャ, ギュ, ギョ, ジャ, ジュ, ジョ, ヂャ, ヂュ, ヂョ | 9 | *gya, gyu, gyo, ja, ju, jo, dya, dyu, dyo* |
+| **40** | Katakana Combinations: bya & pya (ビャ・ピャ) | ビャ, ビュ, ビョ, ピャ, ピュ, ピョ | 6 | *bya, byu, byo, pya, pyu, pyo* |
+| **41** | Extended Katakana: V-Series (ヴァ〜ヴュ) | ヴァ, ヴィ, ヴ, ヴェ, ヴォ, ヴュ | 6 | *va, vi, vu, ve, vo, vyu* |
+| **42** | Extended Katakana: F-Series (ファ〜フュ) | ファ, フィ, フェ, フォ, フュ | 5 | *fa, fi, fe, fo, fyu* |
+| **43** | Extended Katakana: W & T-Extended (ウィ・ティ等) | ウィ, ウェ, ウォ, ティ, トゥ, テュ | 6 | *wi, we, wo, ti, tu, tyu* |
+| **44** | Extended Katakana: D, Sh, Ch, J-Extended (ディ・シェ等) | ディ, ドゥ, デュ, シェ, チェ, ジェ | 6 | *di, du, dyu, she, che, je* |
+| **45** | Extended Katakana: Ts & Kw/Gw (ツァ・クァ等) | ツァ, ツィ, ツェ, ツォ, クァ, クィ, クェ, クォ, グァ | 9 | *tsa, tsi, tse, tso, kwa, kwi, kwe, kwo, gwa* |
+| **46** | Extended Katakana: Special Vowels (イェ・スィ・ズィ・ホゥ) | イェ, スィ, ズィ, ホゥ | 4 | *ye, si, zi, hu* |
 
 ---
 
@@ -80,4 +82,6 @@ Our 46-stage pathway enforces a steady cognitive load:
 A stage unlocks the next stage when all characters in the current stage satisfy:
 - **Reviews**: At least 3 successful repetitions.
 - **Streak**: 3 consecutive correct answers without mistakes.
-- **Speed**: Average response latency below 4.0 seconds.
+- **Speed**: Average response latency of 4.0 seconds or less (waived after 5 correct answers in total).
+
+Mastery is kept once earned. While a stage is in progress, its unmastered characters get about 60% of picks and earlier characters make up the review. Going back to an earlier stage clears mastery from that stage onward.

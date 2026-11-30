@@ -4,6 +4,11 @@
 
   let { selectedGroups = [], onSelectionChange } = $props();
 
+  const scripts = [
+    { title: 'Hiragana', groups: hiraganaGroups },
+    { title: 'Katakana', groups: katakanaGroups },
+  ];
+
   let selectedSet = $derived(new Set(selectedGroups));
 
   function toggleGroup(groupId) {
@@ -28,212 +33,137 @@
     onSelectionChange?.(Array.from(next));
   }
 
-  let totalCharsSelected = $derived.by(() => {
-    let count = 0;
-    const all = [...hiraganaGroups, ...katakanaGroups];
-    for (const g of all) {
-      if (selectedSet.has(g.id)) {
-        count += g.chars.length;
-      }
-    }
-    return count;
-  });
+  // "Hiragana - Basic (50 Sounds)" -> "Basic"
+  const shortName = name => name.split(' - ')[1]?.split(' (')[0] ?? name;
 </script>
 
-<div class="kana-grid-container">
-  <div class="summary-bar">
-    <span>Selected: <strong>{totalCharsSelected}</strong> characters</span>
-  </div>
+<div class="kana-groups">
+  {#each scripts as script}
+    <section>
+      <header>
+        <h2>{script.title}</h2>
+        <div class="bulk">
+          <button class="btn-quiet" onclick={() => setAllForScript(script.groups, true)} aria-label={`Select all ${script.title}`}>
+            All
+          </button>
+          <button class="btn-quiet" onclick={() => setAllForScript(script.groups, false)} aria-label={`Clear ${script.title}`}>
+            None
+          </button>
+        </div>
+      </header>
 
-  <!-- Hiragana Section -->
-  <section class="script-section">
-    <div class="section-header">
-      <h3>Hiragana</h3>
-      <div class="bulk-actions">
-        <button class="action-btn" onclick={() => setAllForScript(hiraganaGroups, true)}>
-          all
-        </button>
-        <span class="sep">/</span>
-        <button class="action-btn" onclick={() => setAllForScript(hiraganaGroups, false)}>
-          none
-        </button>
+      <div class="grid">
+        {#each script.groups as group}
+          <label class="group-card" class:checked={selectedSet.has(group.id)}>
+            <span class="card-header">
+              <input
+                type="checkbox"
+                checked={selectedSet.has(group.id)}
+                onchange={() => toggleGroup(group.id)}
+              />
+              <span class="group-name">{shortName(group.name)}</span>
+              <span class="char-count">{group.chars.length} kana</span>
+            </span>
+            <span class="preview" lang="ja">
+              {#each group.chars.slice(0, 10) as c}
+                <span>{c.kana}</span>
+              {/each}
+              {#if group.chars.length > 10}<span>…</span>{/if}
+            </span>
+          </label>
+        {/each}
       </div>
-    </div>
-
-    <div class="groups-grid">
-      {#each hiraganaGroups as group}
-        <label class="group-card" class:checked={selectedSet.has(group.id)}>
-          <div class="card-header">
-            <input
-              type="checkbox"
-              checked={selectedSet.has(group.id)}
-              onchange={() => toggleGroup(group.id)}
-            />
-            <span class="group-name">{group.name}</span>
-            <span class="char-count">{group.chars.length}</span>
-          </div>
-          <div class="char-preview">
-            {#each group.chars.slice(0, 10) as c}
-              <span class="sample-char">{c.kana}</span>
-            {/each}
-            {#if group.chars.length > 10}...{/if}
-          </div>
-        </label>
-      {/each}
-    </div>
-  </section>
-
-  <!-- Katakana Section -->
-  <section class="script-section">
-    <div class="section-header">
-      <h3>Katakana</h3>
-      <div class="bulk-actions">
-        <button class="action-btn" onclick={() => setAllForScript(katakanaGroups, true)}>
-          all
-        </button>
-        <span class="sep">/</span>
-        <button class="action-btn" onclick={() => setAllForScript(katakanaGroups, false)}>
-          none
-        </button>
-      </div>
-    </div>
-
-    <div class="groups-grid">
-      {#each katakanaGroups as group}
-        <label class="group-card" class:checked={selectedSet.has(group.id)}>
-          <div class="card-header">
-            <input
-              type="checkbox"
-              checked={selectedSet.has(group.id)}
-              onchange={() => toggleGroup(group.id)}
-            />
-            <span class="group-name">{group.name}</span>
-            <span class="char-count">{group.chars.length}</span>
-          </div>
-          <div class="char-preview">
-            {#each group.chars.slice(0, 10) as c}
-              <span class="sample-char">{c.kana}</span>
-            {/each}
-            {#if group.chars.length > 10}...{/if}
-          </div>
-        </label>
-      {/each}
-    </div>
-  </section>
+    </section>
+  {/each}
 </div>
 
 <style>
-  .kana-grid-container {
+  .kana-groups {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: 28px;
   }
 
-  .summary-bar {
-    padding: 6px 10px;
-    background: var(--bg-subtle);
-    border-radius: var(--radius-xs);
-    font-size: 0.8rem;
-    color: var(--text-muted);
-  }
-
-  .script-section {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .section-header {
+  header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 4px;
-    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
   }
 
-  .section-header h3 {
-    font-size: 0.95rem;
-    color: var(--text);
-    font-weight: 600;
+  h2 {
+    font-size: 1.15rem;
   }
 
-  .bulk-actions {
+  .bulk {
     display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.8rem;
+    gap: 8px;
   }
 
-  .action-btn {
-    color: var(--text-muted);
-    font-size: 0.75rem;
-    padding: 1px 4px;
+  .bulk button {
+    min-height: 36px;
   }
 
-  .action-btn:hover {
-    color: var(--text);
-  }
-
-  .sep {
-    color: var(--border-strong);
-    font-size: 0.75rem;
-  }
-
-  .groups-grid {
+  .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 6px;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
   }
 
   .group-card {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 8px 10px;
+    gap: 8px;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xs);
     cursor: pointer;
-    transition: all 0.1s ease;
   }
 
   .group-card:hover {
-    border-color: var(--border-strong);
-    background: var(--surface-hover);
+    border-color: var(--line-strong);
   }
 
   .group-card.checked {
-    border-color: var(--text);
+    border-color: var(--cobalt);
+    box-shadow: inset 0 0 0 1px var(--cobalt);
+    background: var(--wash);
   }
 
   .card-header {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.85rem;
+    gap: 10px;
   }
 
-  .card-header input[type="checkbox"] {
-    accent-color: var(--text);
-    cursor: pointer;
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--cobalt);
   }
 
   .group-name {
-    font-weight: 500;
-    color: var(--text);
+    flex: 1;
+    font-weight: 700;
+    font-size: 0.95rem;
   }
 
   .char-count {
-    color: var(--text-faint);
     font-size: 0.75rem;
-    font-family: var(--font-mono);
-    margin-left: auto;
+    color: var(--text-muted);
   }
 
-  .char-preview {
-    font-family: var(--font-jp-sans);
-    font-size: 0.85rem;
+  .preview {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 8px;
+    font-family: var(--font-brush);
+    font-size: 1.15rem;
     color: var(--text-muted);
-    letter-spacing: 1px;
+  }
+
+  .checked .preview {
+    color: var(--text);
   }
 </style>

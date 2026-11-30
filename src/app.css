@@ -1,112 +1,213 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
+/* Blue-and-white porcelain (sometsuke): cobalt on white, indigo cloth at night.
+   Vermilion is reserved for corrections, like a teacher's red pen. */
 :root {
-  /* Sleek Modern Light Theme */
-  --bg: #f8fafc;
-  --bg-subtle: #f1f5f9;
+  color-scheme: light;
+  --bg: #f3f7fc;
   --surface: #ffffff;
-  --surface-hover: #f8fafc;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --wash: #e3ecf8;
+  --line: #cfdcef;
+  --line-strong: #a9c0e2;
+  --track: #6f86ae; /* unfilled controls: at least 3:1 against page and surface */
 
-  --text: #0f172a;
-  --text-muted: #64748b;
-  --text-faint: #94a3b8;
+  --text: #14284b;
+  --text-muted: #4c6084;
 
-  /* Solid Crimson Accent */
-  --primary: #dc2626;
-  --primary-hover: #b91c1c;
-  --primary-bg: #fef2f2;
+  --cobalt: #1d4f9e;
+  --cobalt-hover: #163f82;
+  --on-cobalt: #ffffff;
 
-  --success: #16a34a;
-  --success-bg: #f0fdf4;
-  --success-border: #bbf7d0;
+  --shu: #bd3a22;
+  --shu-wash: #fdeae5;
+  --moss: #24724f;
+  --amber: #f4d58a;
+  --amber-ink: #5c4300;
 
-  --error: #dc2626;
-  --error-bg: #fef2f2;
-  --error-border: #fecaca;
+  --pattern: rgba(29, 79, 158, 0.34);
 
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-full: 9999px;
+  --font-ui: 'Zen Kaku Gothic New', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
+  --font-brush: 'Klee One', 'Zen Kaku Gothic New', 'Noto Sans CJK JP', cursive;
+  --font-mincho: 'Shippori Mincho', 'Noto Serif CJK JP', serif;
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --font-jp-sans: 'Noto Sans JP', sans-serif;
-  --font-jp-serif: 'Noto Serif JP', serif;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
 }
 
 [data-theme="dark"] {
-  /* Sleek Modern Dark Theme */
-  --bg: #09090b;
-  --bg-subtle: #141417;
-  --surface: #18181b;
-  --surface-hover: #202024;
-  --border: #27272a;
-  --border-strong: #3f3f46;
+  color-scheme: dark;
+  --bg: #0d1730;
+  --surface: #152241;
+  --wash: #1e2f57;
+  --line: #29406e;
+  --line-strong: #3f5c96;
+  --track: #6781b8;
 
-  --text: #f4f4f5;
-  --text-muted: #a1a1aa;
-  --text-faint: #71717a;
+  --text: #e8eefb;
+  --text-muted: #a3b5d6;
 
-  --primary: #ef4444;
-  --primary-hover: #f87171;
-  --primary-bg: #271418;
+  --cobalt: #8db4f2;
+  --cobalt-hover: #aac8f8;
+  --on-cobalt: #0b1630;
 
-  --success: #22c55e;
-  --success-bg: #052e16;
-  --success-border: #14532d;
+  --shu: #ff8d75;
+  --shu-wash: #3b1f2b;
+  --moss: #6fd0a4;
+  --amber: #6b5620;
+  --amber-ink: #ffe7a3;
 
-  --error: #ef4444;
-  --error-bg: #2b1114;
-  --error-border: #7f1d1d;
+  --pattern: rgba(141, 180, 242, 0.3);
 }
 
-* {
+*, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  font-family: var(--font-sans);
-  background-color: var(--bg);
+  font-family: var(--font-ui);
+  background: var(--bg);
   color: var(--text);
-  line-height: 1.5;
-  min-height: 100vh;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-brush);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
 }
 
 button {
-  font-family: inherit;
   cursor: pointer;
   border: none;
   background: none;
+  touch-action: manipulation;
 }
 
-input {
-  font-family: inherit;
+button:disabled {
+  cursor: default;
 }
 
-/* Animations */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
 }
 
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
+kbd {
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 4px 7px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  opacity: 0.75;
 }
 
-.fade-in {
-  animation: fadeIn 0.15s ease-out;
+/* Keyboard hints mean nothing on touch screens */
+@media (hover: none) {
+  kbd {
+    display: none;
+  }
 }
 
-.shake {
-  animation: shake 0.25s ease;
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 32px;
+  border-radius: 999px;
+  background: var(--cobalt);
+  color: var(--on-cobalt);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--cobalt-hover);
+}
+
+.btn-primary:disabled {
+  background: var(--line-strong);
+}
+
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.btn-quiet:hover {
+  border-color: var(--cobalt);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--text-muted);
+}
+
+.icon-btn:hover {
+  background: var(--wash);
+  color: var(--text);
+}
+
+.segmented {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--wash);
+}
+
+.segmented button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.segmented button.active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

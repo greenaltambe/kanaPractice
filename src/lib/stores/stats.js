@@ -1,8 +1,23 @@
-import { writable, get } from 'svelte/store';
+import { writable } from 'svelte/store';
 import { loadFromStorage, saveToStorage, STORAGE_KEYS } from '../utils/storage.js';
 
+// The part of a card that persists between sessions
+function toRecord(card) {
+  return {
+    box: card.box || 1,
+    consecutiveCorrect: card.consecutiveCorrect || 0,
+    mastered: Boolean(card.mastered),
+    totalSeen: card.totalSeen || 0,
+    totalCorrect: card.totalCorrect || 0,
+    totalWrong: card.totalWrong || 0,
+    avgResponseTime: card.avgResponseTime || 0,
+    confusionMap: { ...(card.confusionMap || {}) },
+    lastPracticed: card.lastPracticed || Date.now(),
+  };
+}
+
 function createStatsStore() {
-  // Mapping of kana string -> { box, totalSeen, totalCorrect, totalWrong, avgResponseTime, confusionMap, lastPracticed }
+  // Mapping of kana string -> { consecutiveCorrect, mastered, box, totalSeen, totalCorrect, totalWrong, avgResponseTime, confusionMap, lastPracticed }
   const initial = loadFromStorage(STORAGE_KEYS.STATS, {});
   const { subscribe, set, update } = writable(initial);
 
@@ -14,35 +29,22 @@ function createStatsStore() {
     },
     saveCardStats: (kana, card) => {
       update((current) => {
-        const next = {
-          ...current,
-          [kana]: {
-            box: card.box || 1,
-            totalSeen: card.totalSeen || 0,
-            totalCorrect: card.totalCorrect || 0,
-            totalWrong: card.totalWrong || 0,
-            avgResponseTime: card.avgResponseTime || 0,
-            confusionMap: { ...(card.confusionMap || {}) },
-            lastPracticed: card.lastPracticed || Date.now(),
-          },
-        };
+        const next = { ...current, [kana]: toRecord(card) };
         saveToStorage(STORAGE_KEYS.STATS, next);
         return next;
       });
     },
-    saveBulkStats: (cards) => {
+    /**
+     * Clear stage progress (streak and mastery) so these kana can be re-learned.
+     * Accuracy history is kept.
+     */
+    resetMastery: (kanaList) => {
       update((current) => {
         const next = { ...current };
-        for (const card of cards) {
-          next[card.kana] = {
-            box: card.box || 1,
-            totalSeen: card.totalSeen || 0,
-            totalCorrect: card.totalCorrect || 0,
-            totalWrong: card.totalWrong || 0,
-            avgResponseTime: card.avgResponseTime || 0,
-            confusionMap: { ...(card.confusionMap || {}) },
-            lastPracticed: card.lastPracticed || Date.now(),
-          };
+        for (const kana of kanaList) {
+          if (next[kana]) {
+            next[kana] = { ...next[kana], consecutiveCorrect: 0, mastered: false };
+          }
         }
         saveToStorage(STORAGE_KEYS.STATS, next);
         return next;

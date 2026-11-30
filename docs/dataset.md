@@ -23,42 +23,61 @@ The dataset contains **250 total characters**:
 
 ## 2. Romanization & Input Permissiveness
 
-Japanese romanization systems (Hepburn, Nihon-shiki, Kunrei-shiki) often map the same sound to different Latin spellings. To provide a friction-free experience, the input engine accepts all common variations:
+Japanese romanization systems (Hepburn, Nihon-shiki, Kunrei-shiki) often map the same sound to different Latin spellings. These are all the kana that accept more than one. The first spelling is the one shown after a mistake.
 
-| Sound / Kana | Accepted Inputs |
+| Kana | Accepted Inputs |
 | :--- | :--- |
 | **し / シ** | `shi`, `si` |
 | **ち / チ** | `chi`, `ti` |
 | **つ / ツ** | `tsu`, `tu` |
 | **ふ / フ** | `fu`, `hu` |
-| **じ / ジ** | `ji`, `zi` |
-| **ぢ / ヂ** | `ji`, `di`, `dzi` |
-| **づ / ヅ** | `zu`, `du`, `dzu` |
-| **しゃ / シャ** | `sha`, `sya` |
-| **ちゃ / チャ** | `cha`, `tya`, `cya` |
-| **じゃ / ジャ** | `ja`, `jya`, `zya` |
 | **を / ヲ** | `wo`, `o` |
+| **ん / ン** | `n`, `nn` |
+| **じ / ジ** | `ji`, `zi` |
+| **ぢ / ヂ** | `di`, `ji`, `dzi` |
+| **づ / ヅ** | `du`, `zu`, `dzu` |
+| **しゃ / シャ** | `sha`, `sya` |
+| **しゅ / シュ** | `shu`, `syu` |
+| **しょ / ショ** | `sho`, `syo` |
+| **ちゃ / チャ** | `cha`, `tya`, `cya` |
+| **ちゅ / チュ** | `chu`, `tyu`, `cyu` |
+| **ちょ / チョ** | `cho`, `tyo`, `cyo` |
+| **じゃ / ジャ** | `ja`, `zya`, `jya` |
+| **じゅ / ジュ** | `ju`, `zyu`, `jyu` |
+| **じょ / ジョ** | `jo`, `zyo`, `jyo` |
+| **ぢゃ / ヂャ** | `dya`, `ja` |
+| **ぢゅ / ヂュ** | `dyu`, `ju` |
+| **ぢょ / ヂョ** | `dyo`, `jo` |
+| **ティ** | `ti`, `thi` |
+| **トゥ** | `tu`, `twu` |
 
 ---
 
-## 3. Visual Confusable Pairs (`src/lib/data/confusables.js`)
+## 3. Visual Confusables (`src/lib/data/confusables.js`)
 
-Certain Japanese characters are notoriously confusable for learners. The app specifically detects when a user mistakes one for another and boosts the practice frequency of the partner:
+Certain kana are easily mistaken for each other. If you answer one with the reading of another character in the same cluster, and that character is in the current practice pool, it is shown next.
 
-### Katakana Visual Clusters
-- **`シ` (shi) vs `ツ` (tsu)**: Stroke angle and stroke origin difference.
-- **`ソ` (so) vs `ン` (n)**: Single upward stroke vs single downward stroke.
-- **`シ` (shi) vs `ソ` (so)** and **`ツ` (tsu) vs `ン` (n)**: Multi-stroke vs single-stroke confusion.
-- **`ワ` (wa) vs `ウ` (u) vs `フ` (fu)**: Top tick mark differences.
-- **`ヌ` (nu) vs `ス` (su)**: Loop/tail differences.
-- **`ク` (ku) vs `タ` (ta) vs `ケ` (ke)**: Cross-stroke differences.
-- **`チ` (chi) vs `テ` (te)**: Top bar angle.
-- **`マ` (ma) vs `ア` (a) vs `ム` (mu)**: Geometric similarity.
+### Katakana Clusters
+- `シ` (shi), `ツ` (tsu), `ソ` (so), `ン` (n)
+- `ワ` (wa), `ウ` (u), `フ` (fu)
+- `ヌ` (nu), `ス` (su)
+- `ク` (ku), `タ` (ta), `ケ` (ke)
+- `コ` (ko), `ユ` (yu)
+- `ナ` (na), `メ` (me)
+- `ア` (a), `ヤ` (ya), `マ` (ma)
+- `テ` (te), `ラ` (ra)
+- `チ` (chi), `テ` (te)
+- `シェ` (she), `チェ` (che), `ジェ` (je)
+- `ティ` (ti), `ディ` (di)
+- `トゥ` (tu), `ドゥ` (du)
+- `ツァ` (tsa), `ファ` (fa)
 
-### Hiragana Visual Clusters
-- **`は` (ha) vs `ほ` (ho) vs `ま` (ma)**: Top loop/horizontal bar differences.
-- **`わ` (wa) vs `れ` (re) vs `ね` (ne)**: Right vertical stroke termination (round vs outward vs curled).
-- **`ぬ` (nu) vs `め` (me)**: End curl loop difference.
-- **`る` (ru) vs `ろ` (ro)**: Bottom curl loop difference.
-- **`さ` (sa) vs `ち` (chi)**: Mirror symmetry.
-- **`き` (ki) vs `さ` (sa)**: Double horizontal bar vs single horizontal bar.
+### Hiragana Clusters
+- `は` (ha), `ほ` (ho), `ま` (ma)
+- `わ` (wa), `れ` (re), `ね` (ne)
+- `ぬ` (nu), `め` (me)
+- `る` (ru), `ろ` (ro)
+- `き` (ki), `さ` (sa)
+- `い` (i), `り` (ri)
+- `あ` (a), `お` (o)
+- `ち` (chi), `ら` (ra)

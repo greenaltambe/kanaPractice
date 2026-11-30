@@ -18,6 +18,10 @@ export function applyTheme(theme) {
 
   const resolved = theme === 'auto' ? getSystemTheme() : theme;
   document.documentElement.setAttribute('data-theme', resolved);
+
+  // Tint the mobile browser bar to match the page (same values as --bg)
+  document.querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', resolved === 'dark' ? '#0d1730' : '#f3f7fc');
 }
 
 /**

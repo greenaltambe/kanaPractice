@@ -17,37 +17,10 @@
 </script>
 
 <button 
-  class="theme-toggle" 
+  class="icon-btn theme-toggle" 
   onclick={onToggle}
-  title={`Theme: ${labels[theme]} (Click to toggle)`}
-  aria-label={`Theme: ${labels[theme]}`}
+  title={`Theme: ${labels[theme]} (click to change)`}
+  aria-label={`Theme: ${labels[theme]}. Change theme`}
 >
-  <Icon name={iconNames[theme] || 'monitor'} size={15} />
-  <span class="label">{labels[theme]}</span>
+  <Icon name={iconNames[theme] || 'monitor'} size={19} />
 </button>
-
-<style>
-  .theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    font-weight: 500;
-    transition: all 0.1s ease;
-  }
-
-  .theme-toggle:hover {
-    background: var(--surface-hover);
-    color: var(--text);
-    border-color: var(--border-strong);
-  }
-
-  .label {
-    text-transform: capitalize;
-  }
-</style>

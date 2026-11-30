@@ -1,10 +1,7 @@
 <script>
   import './app.css';
-  import { onMount, onDestroy } from 'svelte';
-  import KanaDisplay from './components/KanaDisplay.svelte';
-  import InputField from './components/InputField.svelte';
-  import SessionBar from './components/SessionBar.svelte';
-  import ProgressBar from './components/ProgressBar.svelte';
+  import { onMount } from 'svelte';
+  import Practice from './components/Practice.svelte';
   import Setup from './components/Setup.svelte';
   import Stats from './components/Stats.svelte';
   import SettingsModal from './components/Settings.svelte';
@@ -14,8 +11,14 @@
   import { practiceStore } from './lib/stores/practice.js';
   import { settings } from './lib/stores/settings.js';
   import { statsStore } from './lib/stores/stats.js';
+  import { stages, getKanaForStage } from './lib/data/index.js';
   import { getNextTheme, watchSystemTheme } from './lib/utils/theme.js';
   import { playCorrectSound, playWrongSound, speakKana } from './lib/utils/audio.js';
+
+  const views = [
+    { id: 'setup', label: 'Practice', icon: 'keyboard' },
+    { id: 'stats', label: 'Analytics', icon: 'chart' },
+  ];
 
   let currentView = $state('setup');
   let showSettings = $state(false);
@@ -30,6 +33,8 @@
     const handleGlobalKey = (e) => {
       // Spacebar to start practice from Setup view
       if (e.code === 'Space' && currentView === 'setup' && !showSettings) {
+        // Leave Space alone for a control reached by keyboard
+        if (e.repeat || e.target.matches?.('input:focus-visible, button:focus-visible')) return;
         e.preventDefault();
         handleStartPractice();
         return;
@@ -55,6 +60,7 @@
   });
 
   function handleStartPractice() {
+    if ($settings.mode === 'free' && $settings.selectedGroups.length === 0) return;
     practiceStore.startPractice($settings.mode, $settings.selectedGroups);
     currentView = 'practice';
   }
@@ -80,7 +86,12 @@
   }
 
   function handleSkipCard() {
-    practiceStore.skipCard();
+    const currentKana = $practiceStore.currentCard?.kana;
+    const result = practiceStore.skipCard();
+
+    if (result?.status === 'revealed' && $settings.pronounceKana && currentKana) {
+      speakKana(currentKana);
+    }
   }
 
   function handleThemeToggle() {
@@ -92,7 +103,22 @@
     settings.update(s => ({ ...s, mode: newMode }));
   }
 
+  function handleResetStats() {
+    if (confirm('Reset practice history and return to stage 1? This cannot be undone.')) {
+      statsStore.resetStats();
+      settings.update(s => ({ ...s, currentStageId: 1 }));
+    }
+  }
+
   function handleStageSelect(stageId) {
+    // Going back to an earlier stage means earning it and the later ones again
+    if (stageId < $settings.currentStageId) {
+      const message = `Restart from stage ${stageId}?\n\nYou will leave stage ${$settings.currentStageId}. Every row from stage ${stageId} onward has to be learned again.`;
+      if (!confirm(message)) return;
+
+      const replayed = stages.filter(s => s.id >= stageId).flatMap(s => getKanaForStage(s.id));
+      statsStore.resetMastery(replayed.map(k => k.kana));
+    }
     settings.update(s => ({ ...s, currentStageId: stageId }));
   }
 
@@ -102,104 +128,67 @@
 </script>
 
 <div class="app-shell">
-  <!-- Minimalist Header -->
-  <header class="app-header">
-    <div class="header-left">
+  {#if currentView === 'practice'}
+    <Practice
+      session={$practiceStore}
+      fontVariation={$settings.fontVariation}
+      paused={showSettings}
+      onCheckInput={handleCheckInput}
+      onSkip={handleSkipCard}
+      onStop={handleStopPractice}
+      onOpenSettings={() => showSettings = true}
+    />
+  {:else}
+    <header class="app-header">
       <button class="logo-btn" onclick={() => currentView = 'setup'}>
-        <span class="logo-accent">仮名</span>
-        <span class="logo-text">Kana Practice</span>
-      </button>
-      {#if currentView === 'practice'}
-        <span class="mode-pill">
-          {$practiceStore.mode === 'guided' ? 'Guided' : 'Free'}
-        </span>
-      {/if}
-    </div>
-
-    <nav class="header-nav">
-      {#if currentView === 'practice'}
-        <button class="nav-btn stop-btn" onclick={handleStopPractice}>
-          <Icon name="square" size={13} />
-          <span>Stop</span>
-        </button>
-      {:else}
-        <button 
-          class="nav-btn" 
-          class:active={currentView === 'setup'}
-          onclick={() => currentView = 'setup'}
-        >
-          Practice
-        </button>
-        <button 
-          class="nav-btn" 
-          class:active={currentView === 'stats'}
-          onclick={() => currentView = 'stats'}
-        >
-          Analytics
-        </button>
-      {/if}
-
-      <button class="icon-btn" onclick={() => showSettings = true} title="Settings" aria-label="Settings">
-        <Icon name="settings" size={15} />
+        <img src="./favicon.svg" alt="" width="34" height="34" />
+        <span>Kana Practice</span>
       </button>
 
-      <ThemeToggle 
-        theme={$settings.theme} 
-        onToggle={handleThemeToggle} 
-      />
-    </nav>
-  </header>
+      <nav aria-label="Main">
+        {#each views as view}
+          <button
+            class="nav-btn"
+            class:active={currentView === view.id}
+            aria-current={currentView === view.id ? 'page' : undefined}
+            onclick={() => currentView = view.id}
+          >
+            <Icon name={view.icon} size={18} />
+            <span>{view.label}</span>
+          </button>
+        {/each}
+      </nav>
 
-  <!-- Main View Area -->
-  <main class="app-main">
-    {#if currentView === 'practice'}
-      <div class="practice-view fade-in">
-        {#if $practiceStore.mode === 'guided'}
-          <ProgressBar 
-            currentStageId={$practiceStore.currentStageId}
-            progress={$practiceStore.stageProgress}
-            stageJustUnlocked={$practiceStore.stageJustUnlocked}
-          />
-        {/if}
-
-        {#if $practiceStore.currentCard}
-          <KanaDisplay 
-            kana={$practiceStore.currentCard.kana}
-            fontVariation={$settings.fontVariation}
-          />
-
-          {#key $practiceStore.cardKey}
-            <InputField 
-              onCheckInput={handleCheckInput}
-              onSkip={handleSkipCard}
-              correction={$practiceStore.currentCorrection}
-            />
-          {/key}
-        {/if}
-
-        <SessionBar stats={$practiceStore.sessionStats} />
+      <div class="tools">
+        <ThemeToggle theme={$settings.theme} onToggle={handleThemeToggle} />
+        <button class="icon-btn settings-btn" onclick={() => showSettings = true} title="Settings" aria-label="Settings">
+          <Icon name="settings" size={19} />
+        </button>
       </div>
+    </header>
 
-    {:else if currentView === 'setup'}
-      <Setup 
-        mode={$settings.mode}
-        currentStageId={$settings.currentStageId}
-        selectedGroups={$settings.selectedGroups}
-        onModeChange={handleModeChange}
-        onStageSelect={handleStageSelect}
-        onGroupsChange={handleGroupsChange}
-        onStartPractice={handleStartPractice}
-      />
+    <main>
+      {#if currentView === 'setup'}
+        <Setup 
+          mode={$settings.mode}
+          currentStageId={$settings.currentStageId}
+          selectedGroups={$settings.selectedGroups}
+          stats={$statsStore}
+          onModeChange={handleModeChange}
+          onStageSelect={handleStageSelect}
+          onGroupsChange={handleGroupsChange}
+          onStartPractice={handleStartPractice}
+        />
+      {:else}
+        <Stats 
+          stats={$statsStore}
+          onResetStats={handleResetStats}
+          onStartPractice={handleStartPractice}
+        />
+      {/if}
+    </main>
+  {/if}
 
-    {:else if currentView === 'stats'}
-      <Stats 
-        stats={$statsStore}
-        onResetStats={() => statsStore.resetStats()}
-      />
-    {/if}
-  </main>
-
-  <!-- Settings Modal -->
   {#if showSettings}
     <SettingsModal 
       currentSettings={$settings}
@@ -210,140 +199,90 @@
 </div>
 
 <style>
-  .app-shell {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
   .app-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 20px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 20;
-  }
-
-  .header-left {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    padding: calc(10px + env(safe-area-inset-top)) 24px 10px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
   }
 
   .logo-btn {
+    justify-self: start;
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.95rem;
+    gap: 10px;
+    font-family: var(--font-brush);
+    font-size: 1.2rem;
     font-weight: 600;
-    color: var(--text);
-    padding: 0;
+    white-space: nowrap;
   }
 
-  .logo-accent {
-    color: var(--primary);
-    font-family: var(--font-jp-sans);
-    font-weight: 700;
-  }
-
-  .logo-text {
-    letter-spacing: -0.2px;
-  }
-
-  .mode-pill {
-    font-size: 0.7rem;
-    font-weight: 500;
-    background: var(--bg-subtle);
-    padding: 1px 6px;
-    border-radius: var(--radius-xs);
-    color: var(--text-muted);
-    text-transform: uppercase;
-  }
-
-  .header-nav {
+  nav {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    gap: 4px;
   }
 
   .nav-btn {
-    padding: 5px 10px;
-    border-radius: var(--radius-xs);
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--text-muted);
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 5px;
-    transition: all 0.1s ease;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 0.92rem;
+    color: var(--text-muted);
   }
 
   .nav-btn:hover {
     color: var(--text);
-    background: var(--bg-subtle);
   }
 
   .nav-btn.active {
+    background: var(--wash);
     color: var(--text);
-    background: var(--bg-subtle);
-    font-weight: 600;
+    font-weight: 700;
   }
 
-  .stop-btn {
-    color: var(--error);
-    border: 1px solid var(--error-border);
-    background: var(--error-bg);
-  }
-
-  .stop-btn:hover {
-    background: var(--error);
-    color: #ffffff;
-  }
-
-  .icon-btn {
-    padding: 6px;
-    border-radius: var(--radius-xs);
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-    background: var(--surface);
+  .tools {
+    justify-self: end;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.1s ease;
+    gap: 4px;
   }
 
-  .icon-btn:hover {
-    background: var(--surface-hover);
-    color: var(--text);
-    border-color: var(--border-strong);
-  }
-
-  .app-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 50px;
-  }
-
-  .practice-view {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 2rem 1rem;
-    max-width: 500px;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  @media (max-width: 600px) {
+  /* On phones the navigation moves to a bar within thumb reach */
+  @media (max-width: 700px) {
     .app-header {
-      padding: 8px 12px;
+      grid-template-columns: 1fr auto;
+      padding-left: 14px;
+      padding-right: 10px;
+    }
+
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+    }
+
+    .nav-btn {
+      flex: 1;
+      min-height: 48px;
+    }
+
+    main {
+      padding-bottom: calc(68px + env(safe-area-inset-bottom));
     }
   }
 </style>

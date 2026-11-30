@@ -1,40 +1,86 @@
 <script>
+  import Plate from './Plate.svelte';
   import StageOverview from './StageOverview.svelte';
   import KanaGrid from './KanaGrid.svelte';
+  import { stages, getKanaByGroups } from '../lib/data/index.js';
+  import { getStageSegments } from '../lib/engine/progression.js';
 
   let { 
     mode = 'guided', 
     currentStageId = 1, 
     selectedGroups = [], 
+    stats = {},
     onModeChange,
     onStageSelect,
     onGroupsChange,
     onStartPractice 
   } = $props();
+
+  let stage = $derived(stages.find(s => s.id === currentStageId) || stages[0]);
+  let segments = $derived(getStageSegments(stats, stage.id));
+  let learned = $derived(segments.filter(s => s.mastered).length);
+  let selectedCount = $derived(getKanaByGroups(selectedGroups).length);
+  let started = $derived(Object.keys(stats).length > 0);
 </script>
 
-<div class="setup-container">
-  <div class="mode-tabs">
-    <button 
-      class="mode-tab" 
-      class:active={mode === 'guided'}
-      onclick={() => onModeChange?.('guided')}
-    >
-      <span class="tab-title">Guided Progression</span>
-      <span class="tab-desc">Auto-unlocks kana rows as you achieve mastery</span>
-    </button>
+<div class="home" class:custom={mode === 'free'}>
+  <section class="today">
+    <div class="segmented" role="group" aria-label="Practice mode">
+      <button class="mode-tab" class:active={mode === 'guided'} aria-pressed={mode === 'guided'} onclick={() => onModeChange?.('guided')}>
+        Guided
+      </button>
+      <button class="mode-tab" class:active={mode === 'free'} aria-pressed={mode === 'free'} onclick={() => onModeChange?.('free')}>
+        Custom
+      </button>
+    </div>
 
-    <button 
-      class="mode-tab" 
-      class:active={mode === 'free'}
-      onclick={() => onModeChange?.('free')}
-    >
-      <span class="tab-title">Custom Selection</span>
-      <span class="tab-desc">Choose specific kana groups to drill</span>
-    </button>
-  </div>
+    <div class="hero-plate">
+      {#if mode === 'guided'}
+        <Plate {segments}>
+          <span class="count">{learned}<small>/{segments.length}</small></span>
+          <span class="count-label">learned</span>
+        </Plate>
+      {:else}
+        <Plate>
+          <span class="count">{selectedCount}</span>
+          <span class="count-label">kana selected</span>
+        </Plate>
+      {/if}
+    </div>
 
-  <div class="setup-body">
+    <div class="summary">
+      {#if mode === 'guided'}
+        <h1>{stage.name}</h1>
+        <p>Stage {stage.id} of {stages.length}</p>
+      {:else}
+        <h1>Custom practice</h1>
+        <p>{selectedCount ? 'Drill exactly the groups you picked.' : 'Pick at least one group to start.'}</p>
+      {/if}
+    </div>
+
+    <div class="start">
+      <button
+        class="btn-primary start-btn"
+        onclick={onStartPractice}
+        disabled={mode === 'free' && selectedCount === 0}
+      >
+        {#if mode === 'free' && selectedCount > 0}
+          Practice {selectedCount} kana
+        {:else if mode === 'guided' && started}
+          Continue practicing
+        {:else}
+          Start practicing
+        {/if}
+        <kbd>Space</kbd>
+      </button>
+    </div>
+
+    {#if mode === 'guided'}
+      <p class="explain">Each arc is a kana. 3 quick correct answers in a row fill it.</p>
+    {/if}
+  </section>
+
+  <div class="choices">
     {#if mode === 'guided'}
       <StageOverview 
         {currentStageId}
@@ -47,109 +93,154 @@
       />
     {/if}
   </div>
-
-  <div class="setup-actions">
-    <button class="start-btn" onclick={onStartPractice}>
-      Start Practice &nbsp;
-      <kbd class="kbd-hint">Space</kbd>
-    </button>
-  </div>
 </div>
 
 <style>
-  .setup-container {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 1.5rem 1rem 4rem 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-
-  .mode-tabs {
+  .home {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+    gap: 40px;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px;
   }
 
-  .mode-tab {
-    padding: 12px 16px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+  .today {
+    position: sticky;
+    top: 92px;
+    align-self: start;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    cursor: pointer;
-    transition: all 0.1s ease;
-    text-align: left;
+    align-items: center;
+    gap: 14px;
+    padding: 28px 26px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    isolation: isolate;
   }
 
-  .mode-tab:hover {
-    border-color: var(--border-strong);
-    background: var(--surface-hover);
-  }
-
-  .mode-tab.active {
-    border-color: var(--text);
+  /* A border of shippo, the interlocking circles painted on blue-and-white porcelain.
+     It stays at the edge so nothing has to be read on top of it. */
+  .today::after {
+    content: '';
+    position: absolute;
+    inset: 16px;
+    z-index: -1;
+    border-radius: calc(var(--radius-lg) - 10px);
     background: var(--surface);
   }
 
-  .tab-title {
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--text);
+  .today::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--pattern);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='black' stroke-width='1.2'%3E%3Ccircle cx='0' cy='0' r='11.31'/%3E%3Ccircle cx='16' cy='0' r='11.31'/%3E%3Ccircle cx='0' cy='16' r='11.31'/%3E%3Ccircle cx='16' cy='16' r='11.31'/%3E%3C/svg%3E") center / 16px 16px;
   }
 
-  .tab-desc {
-    font-size: 0.75rem;
+  .hero-plate {
+    /* Shrinks on short screens so the start button stays in view */
+    width: min(100%, 340px, max(220px, 100dvh - 450px));
+  }
+
+  .count {
+    font-family: var(--font-brush);
+    font-size: 24cqw;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--cobalt);
+  }
+
+  .count small {
+    font-size: 0.55em;
+    font-weight: 400;
     color: var(--text-muted);
   }
 
-  .setup-body {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 1.25rem;
+  .count-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
   }
 
-  .setup-actions {
-    display: flex;
-    justify-content: center;
-    position: sticky;
-    bottom: 24px;
-    z-index: 5;
+  .summary {
+    text-align: center;
   }
 
-  .start-btn {
-    background: var(--primary);
-    color: #ffffff;
-    font-size: 0.95rem;
-    font-weight: 600;
-    padding: 10px 24px;
-    border-radius: var(--radius-sm);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: opacity 0.1s ease;
+  .explain {
+    max-width: 32ch;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    text-align: center;
+    color: var(--text-muted);
   }
 
-  .start-btn:hover {
-    background: var(--primary-hover);
+  h1 {
+    font-size: 1.35rem;
+    text-wrap: balance;
   }
 
-  .kbd-hint {
-    background: rgba(255, 255, 255, 0.2);
-    font-size: 0.75rem;
-    padding: 2px 6px;
-    border-radius: var(--radius-xs);
-    font-family: var(--font-mono);
+  .summary p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
   }
 
-  @media (max-width: 600px) {
-    .mode-tabs {
-      grid-template-columns: 1fr;
+  .choices {
+    min-width: 0;
+    padding-bottom: 32px;
+  }
+
+  @media (max-width: 860px) {
+    .home {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      padding: 14px 14px 24px;
+    }
+
+    .today {
+      position: relative;
+      top: 0;
+      width: 100%;
+      max-width: 520px;
+      justify-self: center;
+    }
+
+    .hero-plate {
+      width: min(100%, 300px, max(180px, 100dvh - 500px));
+    }
+
+    /* In custom mode the groups matter most: drop the plate and dock the start button */
+    .custom .today {
+      padding-bottom: 24px;
+    }
+
+    .custom .hero-plate {
+      display: none;
+    }
+
+    .custom .start {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(65px + env(safe-area-inset-bottom));
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+    }
+
+    .custom .start-btn {
+      width: min(100%, 420px);
+    }
+
+    .custom .choices {
+      padding-bottom: 80px;
     }
   }
 </style>
