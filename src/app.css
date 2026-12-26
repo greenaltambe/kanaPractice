@@ -23,6 +23,14 @@
   --error-wash: #e9e6f8;
   --danger: #8c2412; /* actions that erase data */
 
+  /* The solid lip under anything you can press */
+  --edge: #d9c5b6;
+  --button-edge: #7c210f;
+  --gold: #e3a008;
+  --gold-wash: #fff3cf;
+  --gold-ink: #7a5200;
+  --good-wash: #e2f0e4;
+
   /* Accuracy chart, from mistake indigo up to matcha green */
   --good: #2f6b45;
   --on-good: #ffffff;
@@ -33,8 +41,8 @@
 
   --waves: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='20'%20viewBox='0%2010%2040%2020'%3E%3Ccircle%20cx='0'%20cy='0'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3C/svg%3E");
 
-  --font-ui: 'Zen Kaku Gothic New', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
-  --font-brush: 'Klee One', 'Zen Kaku Gothic New', 'Noto Sans CJK JP', cursive;
+  --font-ui: 'M PLUS Rounded 1c', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
+  --font-brush: 'Klee One', 'M PLUS Rounded 1c', 'Noto Sans CJK JP', cursive;
   --font-mincho: 'Shippori Mincho', 'Noto Serif CJK JP', serif;
 
   --radius-sm: 8px;
@@ -66,6 +74,13 @@
   --error-wash: #2b2750;
   --danger: #ff9d8a;
 
+  --edge: #3b3a43;
+  --button-edge: #7a2210;
+  --gold: #ffc532;
+  --gold-wash: #322a14;
+  --gold-ink: #ffd666;
+  --good-wash: #1b3326;
+
   --good: #35754f;
   --on-good: #ffffff;
   --fair: #20402f;
@@ -95,8 +110,7 @@ body {
 }
 
 h1, h2, h3 {
-  font-family: var(--font-mincho);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.25;
 }
 
@@ -144,46 +158,61 @@ kbd {
   }
 }
 
-.btn-primary {
+.btn-primary,
+.btn-quiet {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border-radius: var(--radius-md);
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+}
+
+.btn-primary {
   gap: 12px;
   min-height: 52px;
+  margin-bottom: 5px;
   padding: 0 32px;
-  border-radius: 999px;
   background: var(--button);
   color: var(--on-button);
-  font-weight: 700;
+  box-shadow: 0 5px 0 var(--button-edge);
+  font-weight: 800;
   font-size: 1.05rem;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--button-hover);
+  filter: brightness(1.08);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--button-edge);
 }
 
 .btn-primary:disabled {
   background: var(--wash);
   color: var(--text-muted);
-  border: 2px dashed var(--track);
+  box-shadow: 0 5px 0 var(--edge);
 }
 
 .btn-quiet {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: 8px;
   min-height: 44px;
+  margin-bottom: 3px;
   padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
+  border: 2px solid var(--edge);
   background: var(--surface);
-  font-weight: 500;
+  box-shadow: 0 3px 0 var(--edge);
+  font-weight: 700;
   font-size: 0.9rem;
 }
 
 .btn-quiet:hover {
-  border-color: var(--primary);
+  background: var(--wash);
+}
+
+.btn-quiet:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--edge);
 }
 
 .icon-btn {
@@ -229,6 +258,16 @@ kbd {
   color: var(--text);
   font-weight: 700;
   box-shadow: inset 0 0 0 2px var(--track);
+}
+
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes rise {
+  from { transform: translateY(14px); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

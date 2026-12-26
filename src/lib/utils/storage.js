@@ -4,6 +4,7 @@ export const STORAGE_KEYS = {
   SESSION_HISTORY: 'kana_practice_sessions',
   WORD_STATS: 'kana_practice_words',
   REVERSE_STATS: 'kana_practice_reverse',
+  ACTIVITY: 'kana_practice_activity',
 };
 
 export function loadFromStorage(key, defaultValue) {
@@ -45,6 +46,7 @@ export function exportAllData() {
     sessionHistory: loadFromStorage(STORAGE_KEYS.SESSION_HISTORY, []),
     wordStats: loadFromStorage(STORAGE_KEYS.WORD_STATS, null),
     reverseStats: loadFromStorage(STORAGE_KEYS.REVERSE_STATS, null),
+    activity: loadFromStorage(STORAGE_KEYS.ACTIVITY, null),
   };
   return JSON.stringify(exportPayload, null, 2);
 }
@@ -71,6 +73,9 @@ export function importAllData(jsonString) {
     }
     if (isObject(parsed.reverseStats)) {
       saveToStorage(STORAGE_KEYS.REVERSE_STATS, parsed.reverseStats);
+    }
+    if (isObject(parsed.activity)) {
+      saveToStorage(STORAGE_KEYS.ACTIVITY, parsed.activity);
     }
     if (parsed.sessionHistory) {
       saveToStorage(STORAGE_KEYS.SESSION_HISTORY, parsed.sessionHistory);

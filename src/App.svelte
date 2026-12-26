@@ -6,6 +6,8 @@
   import Stats from './components/Stats.svelte';
   import SettingsModal from './components/Settings.svelte';
   import ThemeToggle from './components/ThemeToggle.svelte';
+  import Summary from './components/Summary.svelte';
+  import { activityStore, getDayStreak } from './lib/stores/activity.js';
   import Icon from './lib/components/Icon.svelte';
 
   import { practiceStore } from './lib/stores/practice.js';
@@ -13,15 +15,16 @@
   import { statsStore, wordStatsStore, reverseStatsStore } from './lib/stores/stats.js';
   import { stages, getKanaForStage } from './lib/data/index.js';
   import { getNextTheme, watchSystemTheme } from './lib/utils/theme.js';
-  import { playCorrectSound, playWrongSound, speakKana } from './lib/utils/audio.js';
+  import { playCorrectSound, playWrongSound, playFanfare, speakKana } from './lib/utils/audio.js';
 
   const views = [
-    { id: 'setup', label: 'Practice', icon: 'keyboard' },
+    { id: 'setup', label: 'Learn', icon: 'home' },
     { id: 'stats', label: 'Analytics', icon: 'chart' },
   ];
 
   let currentView = $state('setup');
   let showSettings = $state(false);
+  let summary = $state(null); // Stats of the session just ended
 
   onMount(() => {
     const unwatch = watchSystemTheme(() => {
@@ -31,6 +34,14 @@
     });
 
     const handleGlobalKey = (e) => {
+      if (summary) {
+        if (e.key === 'Escape' || (e.code === 'Space' && !e.repeat)) {
+          e.preventDefault();
+          summary = null;
+        }
+        return;
+      }
+
       // Spacebar to start practice from Setup view
       if (e.code === 'Space' && currentView === 'setup' && !showSettings) {
         // Leave Space alone for a control reached by keyboard
@@ -74,6 +85,7 @@
     const answer = $practiceStore.currentCard?.kana;
     const result = practiceStore.choose(kana);
     if (!result) return;
+    if (result.status === 'correct') activityStore.record();
 
     if ($settings.soundEffects) {
       if (result.status === 'correct') playCorrectSound();
@@ -83,6 +95,12 @@
   }
 
   function handleStopPractice() {
+    const session = $practiceStore.sessionStats;
+    // A couple of answers isn't worth a celebration
+    if (session?.totalAnswered >= 5) {
+      summary = session;
+      if ($settings.soundEffects) playFanfare();
+    }
     practiceStore.stopPractice();
     currentView = 'setup';
   }
@@ -92,6 +110,7 @@
     const result = practiceStore.checkInput(cleanAnswer);
 
     if (result && result.status === 'correct') {
+      activityStore.record();
       if ($settings.soundEffects) playCorrectSound();
       if ($settings.pronounceKana && currentKana) speakKana(currentKana);
     } else if (result && result.status === 'wrong') {
@@ -125,6 +144,7 @@
       statsStore.resetStats();
       wordStatsStore.resetStats();
       reverseStatsStore.resetStats();
+      activityStore.reset();
       settings.update(s => ({ ...s, currentStageId: 1 }));
     }
   }
@@ -152,6 +172,7 @@
       session={$practiceStore}
       fontVariation={$settings.fontVariation}
       paused={showSettings}
+      soundEffects={$settings.soundEffects}
       onCheckInput={handleCheckInput}
       onChoose={handleChoose}
       onSkip={handleSkipCard}
@@ -211,6 +232,10 @@
     </main>
   {/if}
 
+  {#if summary}
+    <Summary stats={summary} dayStreak={getDayStreak($activityStore)} onClose={() => summary = null} />
+  {/if}
+
   {#if showSettings}
     <SettingsModal 
       currentSettings={$settings}
@@ -221,73 +246,99 @@
 </div>
 
 <style>
+  /* A side rail on wide screens, a bottom bar on phones */
   .app-header {
-    position: sticky;
+    position: fixed;
     top: 0;
+    bottom: 0;
+    left: 0;
     z-index: 20;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 12px;
-    padding: calc(10px + env(safe-area-inset-top)) 24px 10px;
+    width: var(--rail);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 20px 14px;
     background: var(--surface);
-    border-bottom: 1px solid var(--line);
+    border-right: 2px solid var(--edge);
   }
 
   .logo-btn {
     min-height: 44px;
-    justify-self: start;
     display: flex;
     align-items: center;
     gap: 10px;
-    font-family: var(--font-brush);
+    padding: 0 6px;
     font-size: 1.2rem;
-    font-weight: 600;
+    font-weight: 800;
+    color: var(--primary);
     white-space: nowrap;
   }
 
+  .logo-btn:hover img { animation: spin 0.5s ease; }
+  @keyframes spin { 50% { transform: rotate(-12deg) scale(1.15); } }
+
   nav {
     display: flex;
-    gap: 4px;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .nav-btn {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: 999px;
-    font-weight: 500;
-    font-size: 0.92rem;
+    gap: 14px;
+    min-height: 52px;
+    padding: 0 16px;
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    font-weight: 800;
     color: var(--text-muted);
   }
 
   .nav-btn:hover {
+    background: var(--wash);
     color: var(--text);
+  }
+
+  .nav-btn:active {
+    transform: scale(0.96);
   }
 
   .nav-btn.active {
+    border-color: var(--primary);
     background: var(--wash);
-    color: var(--text);
-    font-weight: 700;
-    box-shadow: inset 0 0 0 2px var(--track);
+    color: var(--primary);
   }
+
+  .nav-btn.active :global(svg) { animation: pop 0.3s; }
 
   .tools {
-    justify-self: end;
     display: flex;
     gap: 4px;
+    margin-top: auto;
   }
 
-  /* On phones the navigation moves to a bar within thumb reach */
-  @media (max-width: 700px) {
+  main {
+    margin-left: var(--rail);
+  }
+
+  .app-shell {
+    --rail: 232px;
+  }
+
+  @media (max-width: 760px) {
     .app-header {
-      grid-template-columns: 1fr auto;
-      padding-left: 14px;
-      padding-right: 10px;
+      position: static;
+      width: auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(10px + env(safe-area-inset-top)) 10px 10px 14px;
+      border-right: none;
+      border-bottom: 2px solid var(--edge);
     }
+
+    .tools { margin-top: 0; }
 
     nav {
       position: fixed;
@@ -295,18 +346,21 @@
       right: 0;
       bottom: 0;
       z-index: 20;
-      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      flex-direction: row;
+      padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
       background: var(--surface);
-      border-top: 1px solid var(--line);
+      border-top: 2px solid var(--edge);
     }
 
     .nav-btn {
       flex: 1;
+      justify-content: center;
       min-height: 48px;
     }
 
     main {
-      padding-bottom: calc(68px + env(safe-area-inset-bottom));
+      margin-left: 0;
+      padding-bottom: calc(65px + env(safe-area-inset-bottom));
     }
   }
 </style>

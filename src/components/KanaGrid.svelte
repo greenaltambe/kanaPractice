@@ -116,9 +116,16 @@
     gap: 8px;
     padding: 14px;
     border-radius: var(--radius-md);
-    border: 1px solid var(--line);
+    border: 2px solid var(--edge);
     background: var(--surface);
+    box-shadow: 0 4px 0 var(--edge);
     cursor: pointer;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+
+  .group-card:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--edge);
   }
 
   .group-card:hover {
@@ -127,7 +134,7 @@
 
   .group-card.checked {
     border-color: var(--primary);
-    box-shadow: inset 0 0 0 1px var(--primary);
+    box-shadow: 0 4px 0 var(--primary);
     background: var(--wash);
   }
 

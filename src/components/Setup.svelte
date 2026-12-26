@@ -1,10 +1,10 @@
 <script>
   import Plate from './Plate.svelte';
-  import StageOverview from './StageOverview.svelte';
+  import LessonPath from './LessonPath.svelte';
+  import DailyProgress from './DailyProgress.svelte';
   import KanaGrid from './KanaGrid.svelte';
   import PracticeModes from './PracticeModes.svelte';
   import { stages, getKanaByGroups } from '../lib/data/index.js';
-  import { getStageSegments } from '../lib/engine/progression.js';
   import { getWeakKana, getUnlockedKana } from '../lib/engine/review.js';
   import { getReadableWords } from '../lib/engine/words.js';
 
@@ -21,15 +21,13 @@
   } = $props();
 
   let stage = $derived(stages.find(s => s.id === currentStageId) || stages[0]);
-  let segments = $derived(getStageSegments(stats, stage.id));
-  let learned = $derived(segments.filter(s => s.mastered).length);
   let selectedCount = $derived(getKanaByGroups(selectedGroups).length);
   let started = $derived(Object.keys(stats).length > 0);
   let unlocked = $derived(getUnlockedKana(stats, stage.id));
 </script>
 
 <div class="home" class:custom={mode === 'free'}>
-  <section class="today">
+  <div class="main">
     <div class="segmented" role="group" aria-label="Practice mode">
       <button class="mode-tab" class:active={mode === 'guided'} aria-pressed={mode === 'guided'} onclick={() => onModeChange?.('guided')}>
         Guided
@@ -39,196 +37,123 @@
       </button>
     </div>
 
-    <div class="hero-plate">
-      {#if mode === 'guided'}
-        <Plate {segments}>
-          <span class="count">{learned}<small>/{segments.length}</small></span>
-          <span class="count-label">learned</span>
-        </Plate>
-      {:else}
-        <Plate>
-          <span class="count">{selectedCount}</span>
-          <span class="count-label">kana selected</span>
-        </Plate>
-      {/if}
-    </div>
+    {#if mode === 'guided'}
+      <LessonPath {currentStageId} {stats} onSelectStage={onStageSelect} onStart={onStartPractice} />
+    {:else}
+      <KanaGrid {selectedGroups} onSelectionChange={onGroupsChange} />
+    {/if}
+  </div>
 
-    <div class="summary">
+  <aside>
+    <DailyProgress />
+
+    <section class="today">
       {#if mode === 'guided'}
-        <!-- Lines break between words only, never inside "T-Row" -->
-        <h1>{#each stage.name.split(' ') as word}<span class="word">{word}</span>{' '}{/each}</h1>
-        <p>Stage {stage.id} of {stages.length}</p>
+        <h1>{stage.name}</h1>
+        <p>Stage {stage.id} of {stages.length}. 3 quick right answers in a row finish a kana.</p>
       {:else}
+        <div class="hero-plate">
+          <Plate>
+            <span class="count">{selectedCount}</span>
+            <span class="count-label">kana selected</span>
+          </Plate>
+        </div>
         <h1>Custom practice</h1>
         <p>{selectedCount ? 'Drill exactly the groups you picked.' : 'Pick at least one group to start.'}</p>
       {/if}
-    </div>
 
-    <div class="start">
-      <button
-        class="btn-primary start-btn"
-        onclick={onStartPractice}
-        disabled={mode === 'free' && selectedCount === 0}
-      >
-        {#if mode === 'free' && selectedCount > 0}
-          Practice {selectedCount} kana
-        {:else if mode === 'guided' && started}
-          Continue practicing
-        {:else}
-          Start practicing
-        {/if}
-        <kbd>Space</kbd>
-      </button>
-    </div>
+      <div class="start">
+        <button
+          class="btn-primary start-btn"
+          onclick={onStartPractice}
+          disabled={mode === 'free' && selectedCount === 0}
+        >
+          {#if mode === 'free' && selectedCount > 0}
+            Practice {selectedCount} kana
+          {:else if mode === 'guided' && started}
+            Continue
+          {:else}
+            Start
+          {/if}
+          <kbd>Space</kbd>
+        </button>
+      </div>
+    </section>
 
-    {#if mode === 'guided'}
-      <p class="explain">Each arc is a kana. 3 quick correct answers in a row fill it.</p>
-    {/if}
-  </section>
-
-  <div class="choices">
     <PracticeModes
       weakCount={getWeakKana(stats).length}
       wordCount={getReadableWords(unlocked).length}
       reverseCount={unlocked.length}
       onStart={onStartMode}
     />
-
-    {#if mode === 'guided'}
-      <StageOverview 
-        {currentStageId}
-        onSelectStage={onStageSelect}
-      />
-    {:else}
-      <KanaGrid 
-        {selectedGroups}
-        onSelectionChange={onGroupsChange}
-      />
-    {/if}
-  </div>
+  </aside>
 </div>
 
 <style>
   .home {
     display: grid;
-    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
     gap: 40px;
     width: 100%;
-    max-width: 1180px;
+    max-width: 1020px;
     margin: 0 auto;
-    padding: 24px;
+    padding: 24px 24px 64px;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+    min-width: 0;
+  }
+
+  .segmented { align-self: center; }
+
+  aside {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
   }
 
   .today {
-    position: sticky;
-    top: 92px;
-    align-self: start;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
-    padding: 26px 24px 78px;
-    overflow: hidden;
+    gap: 10px;
+    padding: 18px 16px;
+    border: 2px solid var(--edge);
     border-radius: var(--radius-lg);
-    border: 1px solid var(--line);
     background: var(--surface);
-  }
-
-  /* Seigaiha, the traditional wave pattern, along the foot of the panel */
-  .today::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 60px;
-    background: var(--waves) bottom center / 40px 20px;
-  }
-
-  .hero-plate {
-    /* Shrinks on short screens so the start button stays in view */
-    width: min(100%, 340px, max(220px, 100dvh - 500px));
-  }
-
-  .count {
-    font-family: var(--font-brush);
-    font-size: 24cqw;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--primary);
-  }
-
-  .count small {
-    font-size: 0.55em;
-    font-weight: 400;
-    color: var(--text-muted);
-  }
-
-  .count-label {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-  }
-
-  .summary {
     text-align: center;
   }
 
-  .explain {
-    max-width: 32ch;
-    font-size: 0.85rem;
-    line-height: 1.4;
-    text-align: center;
-    color: var(--text-muted);
-  }
+  h1 { font-size: 1.15rem; text-wrap: balance; }
+  .today p { font-size: 0.85rem; color: var(--text-muted); max-width: 34ch; }
+  .start, .start-btn { width: 100%; }
+  .hero-plate { width: 180px; }
+  .count { font-family: var(--font-brush); font-size: 24cqw; font-weight: 600; line-height: 1; color: var(--primary); }
+  .count-label { font-size: 0.75rem; color: var(--text-muted); }
 
-  h1 {
-    font-size: 1.35rem;
-    text-wrap: balance;
-  }
-
-  .word {
-    white-space: nowrap;
-  }
-
-  .summary p {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-  }
-
-  .choices {
-    min-width: 0;
-    padding-bottom: 32px;
-  }
-
-  @media (max-width: 860px) {
+  @media (max-width: 960px) {
     .home {
       grid-template-columns: minmax(0, 1fr);
-      gap: 28px;
-      padding: 14px 14px 24px;
+      gap: 24px;
+      padding: 14px 14px 104px;
     }
 
-    .today {
-      position: relative;
-      top: 0;
-      width: 100%;
-      max-width: 520px;
-      justify-self: center;
-    }
+    aside { display: contents; }
+    aside :global(.daily) { order: -1; }
+    .hero-plate { display: none; }
+    .main { max-width: 560px; width: 100%; justify-self: center; }
 
-    .hero-plate {
-      width: min(100%, 300px, max(180px, 100dvh - 540px));
-    }
-
-    /* In custom mode the groups matter most: drop the plate and dock the start button */
-    .custom .today {
-      padding-bottom: 72px;
-    }
-
-    .custom .hero-plate {
-      display: none;
-    }
-
-    .custom .start {
+    /* The start button stays within thumb reach */
+    .start {
       position: fixed;
       left: 0;
       right: 0;
@@ -238,15 +163,9 @@
       justify-content: center;
       padding: 10px 14px;
       background: var(--surface);
-      border-top: 1px solid var(--line);
+      border-top: 2px solid var(--edge);
     }
 
-    .custom .start-btn {
-      width: min(100%, 420px);
-    }
-
-    .custom .choices {
-      padding-bottom: 80px;
-    }
+    .start-btn { max-width: 420px; }
   }
 </style>

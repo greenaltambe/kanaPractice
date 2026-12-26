@@ -23,6 +23,7 @@
 </script>
 
 <!-- Longer text shrinks so a whole word fits across the plate -->
+{#key kana}
 <div
   class="glyph"
   class:pair={kana.length > 1}
@@ -33,6 +34,7 @@
 >
   {kana}
 </div>
+{/key}
 
 <style>
   .glyph {
@@ -40,6 +42,7 @@
     line-height: 1;
     font-weight: 500;
     white-space: nowrap;
+    animation: pop 0.22s ease-out;
   }
 
   .glyph.pair {

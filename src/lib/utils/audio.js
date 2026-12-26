@@ -80,18 +80,51 @@ export function playWrongSound() {
   }
 }
 
+// Voices read a lone は as "wa" and へ as "e"; the katakana forms are read literally
+const toSpoken = text =>
+  text.length === 1 ? text.replace(/[はへ]/, c => String.fromCharCode(c.charCodeAt(0) + 0x60)) : text;
+
+// Voices load lazily, so ask early to have them ready for the first tap
+if (typeof window !== 'undefined') window.speechSynthesis?.getVoices();
+
+/**
+ * A rising arpeggio for a new row or a finished session
+ */
+export function playFanfare() {
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const at = ctx.currentTime + i * 0.09;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, at);
+      gain.gain.setValueAtTime(0.12, at);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(at);
+      osc.stop(at + 0.3);
+    });
+  } catch (err) {
+    // Audio might be blocked
+  }
+}
+
 /**
  * Pronounce kana character using Japanese speech synthesis
  * @param {string} kana
  */
-export function speakKana(kana) {
+export function speakKana(kana, rate = 0.9) {
   if (typeof window === 'undefined' || !window.speechSynthesis) return;
 
   try {
     window.speechSynthesis.cancel(); // Stop any pending utterances
-    const utterance = new SpeechSynthesisUtterance(kana);
+    const utterance = new SpeechSynthesisUtterance(toSpoken(kana));
     utterance.lang = 'ja-JP';
-    utterance.rate = 0.9; // Slightly slower for clarity
+    utterance.rate = rate;
     utterance.volume = 0.8;
 
     // Try to select a Japanese voice if available

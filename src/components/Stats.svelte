@@ -3,6 +3,8 @@
   import { getAllKana } from '../lib/data/index.js';
   import Icon from '../lib/components/Icon.svelte';
   import { getWeakKana } from '../lib/engine/review.js';
+  import { speakKana } from '../lib/utils/audio.js';
+  import DailyProgress from './DailyProgress.svelte';
 
   let { stats = {}, onResetStats, onStartPractice, onStartMode } = $props();
 
@@ -50,6 +52,8 @@
 <div class="stats">
   <h1>Your progress</h1>
 
+  <DailyProgress />
+
   {#if totalReviews === 0}
     <div class="empty">
       <p>No answers yet. Practice a few cards and your accuracy, weak spots and mix-ups will show up here.</p>
@@ -86,7 +90,7 @@
           <ul class="weak">
             {#each weakestKanaList as item}
               <li>
-                <span class="glyph" lang="ja">{item.kana}</span>
+                <button class="say glyph" lang="ja" onclick={() => speakKana(item.kana)} aria-label={`Hear ${item.kana}`}>{item.kana}<Icon name="volume" size={13} /></button>
                 <span class="romaji">{item.romaji}</span>
                 <span class="track"><span class:low={item.accuracy < 50} style:width={`${item.accuracy}%`}></span></span>
                 <span class="percent">{item.accuracy}%</span>
@@ -103,7 +107,7 @@
           <ul class="mixups">
             {#each confusionList as item}
               <li>
-                <span class="glyph" lang="ja">{item.kana}</span>
+                <button class="say glyph" lang="ja" onclick={() => speakKana(item.kana)} aria-label={`Hear ${item.kana}`}>{item.kana}<Icon name="volume" size={13} /></button>
                 <span>typed as <strong>{item.typed}</strong></span>
                 <span class="times">{item.count}&times;</span>
               </li>
@@ -204,8 +208,8 @@
 
   .panel {
     padding: 18px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--edge);
     background: var(--surface);
   }
 
@@ -225,7 +229,7 @@
 
   .weak li {
     display: grid;
-    grid-template-columns: 2.6em 2.6em 1fr auto;
+    grid-template-columns: 4.6em 2.6em 1fr auto;
     align-items: center;
     column-gap: 10px;
   }
@@ -236,6 +240,22 @@
     font-weight: 600;
     white-space: nowrap;
   }
+
+  .say {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 3em;
+    min-height: 44px;
+    padding: 0 6px;
+    border: 2px solid var(--edge);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 3px 0 var(--edge);
+  }
+
+  .say :global(svg) { color: var(--primary); }
+  .say:active { transform: translateY(3px); box-shadow: none; }
 
   .romaji,
   .misses {
