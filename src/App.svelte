@@ -18,7 +18,7 @@
   import { playCorrectSound, playWrongSound, playFanfare, speakKana } from './lib/utils/audio.js';
 
   const views = [
-    { id: 'setup', label: 'Learn', icon: 'home' },
+    { id: 'setup', label: 'Practice', icon: 'keyboard' },
     { id: 'stats', label: 'Analytics', icon: 'chart' },
   ];
 
@@ -71,12 +71,12 @@
   });
 
   function handleStartPractice() {
-    if ($settings.mode === 'free' && $settings.selectedGroups.length === 0) return;
+    if ($settings.mode === 'free' && $settings.selectedRows.length === 0) return;
     startMode($settings.mode);
   }
 
   function startMode(mode) {
-    if (practiceStore.startPractice(mode, $settings.selectedGroups)) {
+    if (practiceStore.startPractice(mode, $settings.selectedRows)) {
       currentView = 'practice';
     }
   }
@@ -161,8 +161,8 @@
     settings.update(s => ({ ...s, currentStageId: stageId }));
   }
 
-  function handleGroupsChange(newGroups) {
-    settings.update(s => ({ ...s, selectedGroups: newGroups }));
+  function handleRowsChange(newRows) {
+    settings.update(s => ({ ...s, selectedRows: newRows }));
   }
 </script>
 
@@ -213,11 +213,11 @@
         <Setup 
           mode={$settings.mode}
           currentStageId={$settings.currentStageId}
-          selectedGroups={$settings.selectedGroups}
+          selectedRows={$settings.selectedRows}
           stats={$statsStore}
           onModeChange={handleModeChange}
           onStageSelect={handleStageSelect}
-          onGroupsChange={handleGroupsChange}
+          onRowsChange={handleRowsChange}
           onStartPractice={handleStartPractice}
           onStartMode={startMode}
         />
@@ -246,99 +246,73 @@
 </div>
 
 <style>
-  /* A side rail on wide screens, a bottom bar on phones */
   .app-header {
-    position: fixed;
+    position: sticky;
     top: 0;
-    bottom: 0;
-    left: 0;
     z-index: 20;
-    width: var(--rail);
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    padding: 20px 14px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: calc(10px + env(safe-area-inset-top)) 24px 10px;
     background: var(--surface);
-    border-right: 2px solid var(--edge);
+    border-bottom: 1px solid var(--line);
   }
 
   .logo-btn {
     min-height: 44px;
+    justify-self: start;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 0 6px;
+    font-family: var(--font-brush);
     font-size: 1.2rem;
-    font-weight: 800;
-    color: var(--primary);
+    font-weight: 600;
     white-space: nowrap;
   }
 
-  .logo-btn:hover img { animation: spin 0.5s ease; }
-  @keyframes spin { 50% { transform: rotate(-12deg) scale(1.15); } }
-
   nav {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    gap: 4px;
   }
 
   .nav-btn {
     display: flex;
     align-items: center;
-    gap: 14px;
-    min-height: 52px;
-    padding: 0 16px;
-    border: 2px solid transparent;
-    border-radius: var(--radius-md);
-    font-weight: 800;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 0.92rem;
     color: var(--text-muted);
   }
 
   .nav-btn:hover {
-    background: var(--wash);
     color: var(--text);
   }
 
-  .nav-btn:active {
-    transform: scale(0.96);
-  }
-
   .nav-btn.active {
-    border-color: var(--primary);
     background: var(--wash);
-    color: var(--primary);
+    color: var(--text);
+    font-weight: 700;
+    box-shadow: inset 0 0 0 2px var(--track);
   }
-
-  .nav-btn.active :global(svg) { animation: pop 0.3s; }
 
   .tools {
+    justify-self: end;
     display: flex;
     gap: 4px;
-    margin-top: auto;
   }
 
-  main {
-    margin-left: var(--rail);
-  }
-
-  .app-shell {
-    --rail: 232px;
-  }
-
-  @media (max-width: 760px) {
+  /* On phones the navigation moves to a bar within thumb reach */
+  @media (max-width: 700px) {
     .app-header {
-      position: static;
-      width: auto;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      padding: calc(10px + env(safe-area-inset-top)) 10px 10px 14px;
-      border-right: none;
-      border-bottom: 2px solid var(--edge);
+      grid-template-columns: 1fr auto;
+      padding-left: 14px;
+      padding-right: 10px;
     }
-
-    .tools { margin-top: 0; }
 
     nav {
       position: fixed;
@@ -346,21 +320,18 @@
       right: 0;
       bottom: 0;
       z-index: 20;
-      flex-direction: row;
-      padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
       background: var(--surface);
-      border-top: 2px solid var(--edge);
+      border-top: 1px solid var(--line);
     }
 
     .nav-btn {
       flex: 1;
-      justify-content: center;
       min-height: 48px;
     }
 
     main {
-      margin-left: 0;
-      padding-bottom: calc(65px + env(safe-area-inset-bottom));
+      padding-bottom: calc(68px + env(safe-area-inset-bottom));
     }
   }
 </style>

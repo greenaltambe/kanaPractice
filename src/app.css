@@ -23,14 +23,6 @@
   --error-wash: #e9e6f8;
   --danger: #8c2412; /* actions that erase data */
 
-  /* The solid lip under anything you can press */
-  --edge: #d9c5b6;
-  --button-edge: #7c210f;
-  --gold: #e3a008;
-  --gold-wash: #fff3cf;
-  --gold-ink: #7a5200;
-  --good-wash: #e2f0e4;
-
   /* Accuracy chart, from mistake indigo up to matcha green */
   --good: #2f6b45;
   --on-good: #ffffff;
@@ -41,9 +33,11 @@
 
   --waves: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='20'%20viewBox='0%2010%2040%2020'%3E%3Ccircle%20cx='0'%20cy='0'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='20'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='15'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='10'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='5'%20fill='%23ffffff'%20stroke='%23e4b9a5'%20stroke-width='1.3'/%3E%3C/svg%3E");
 
-  --font-ui: 'M PLUS Rounded 1c', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
-  --font-brush: 'Klee One', 'M PLUS Rounded 1c', 'Noto Sans CJK JP', cursive;
+  --font-ui: 'Zen Kaku Gothic New', 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
+  --font-brush: 'Klee One', 'Zen Kaku Gothic New', 'Noto Sans CJK JP', cursive;
   --font-mincho: 'Shippori Mincho', 'Noto Serif CJK JP', serif;
+
+  --lift: 0 10px 28px rgba(70, 30, 15, 0.09);
 
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -74,19 +68,13 @@
   --error-wash: #2b2750;
   --danger: #ff9d8a;
 
-  --edge: #3b3a43;
-  --button-edge: #7a2210;
-  --gold: #ffc532;
-  --gold-wash: #322a14;
-  --gold-ink: #ffd666;
-  --good-wash: #1b3326;
-
   --good: #35754f;
   --on-good: #ffffff;
   --fair: #20402f;
   --fair-line: #5a9a74;
   --amber: #7a5c10;
   --amber-ink: #fff1c2;
+  --lift: 0 10px 28px rgba(0, 0, 0, 0.35);
 
   --waves: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='40'%20height='20'%20viewBox='0%2010%2040%2020'%3E%3Ccircle%20cx='0'%20cy='0'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='0'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='0'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='10'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='20'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='20'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='20'%20cy='30'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='0'%20cy='40'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='20'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='15'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='10'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3Ccircle%20cx='40'%20cy='40'%20r='5'%20fill='%231e1e23'%20stroke='%233a3942'%20stroke-width='1.3'/%3E%3C/svg%3E");
 }
@@ -110,7 +98,8 @@ body {
 }
 
 h1, h2, h3 {
-  font-weight: 800;
+  font-family: var(--font-mincho);
+  font-weight: 700;
   line-height: 1.25;
 }
 
@@ -158,61 +147,56 @@ kbd {
   }
 }
 
-.btn-primary,
-.btn-quiet {
+.btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-md);
-  transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
-}
-
-.btn-primary {
   gap: 12px;
   min-height: 52px;
-  margin-bottom: 5px;
   padding: 0 32px;
+  border-radius: 999px;
   background: var(--button);
   color: var(--on-button);
-  box-shadow: 0 5px 0 var(--button-edge);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 1.05rem;
 }
 
-.btn-primary:hover:not(:disabled) {
-  filter: brightness(1.08);
+.btn-primary,
+.btn-quiet {
+  transition: transform 0.12s, background-color 0.15s;
 }
 
-.btn-primary:active:not(:disabled) {
-  transform: translateY(5px);
-  box-shadow: 0 0 0 var(--button-edge);
+.btn-primary:active:not(:disabled),
+.btn-quiet:active {
+  transform: scale(0.96);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--button-hover);
 }
 
 .btn-primary:disabled {
   background: var(--wash);
   color: var(--text-muted);
-  box-shadow: 0 5px 0 var(--edge);
+  border: 2px dashed var(--track);
 }
 
 .btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
   min-height: 44px;
-  margin-bottom: 3px;
   padding: 0 18px;
-  border: 2px solid var(--edge);
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
   background: var(--surface);
-  box-shadow: 0 3px 0 var(--edge);
-  font-weight: 700;
+  font-weight: 500;
   font-size: 0.9rem;
 }
 
 .btn-quiet:hover {
-  background: var(--wash);
-}
-
-.btn-quiet:active {
-  transform: translateY(3px);
-  box-shadow: 0 0 0 var(--edge);
+  border-color: var(--primary);
 }
 
 .icon-btn {
@@ -260,6 +244,42 @@ kbd {
   box-shadow: inset 0 0 0 2px var(--track);
 }
 
+/* A card on top of a small stack, two sheets peeking out underneath */
+.stack-card {
+  position: relative; /* no z-index, so the sheets go behind the card itself */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 28px 16px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--lift);
+  text-align: center;
+}
+
+.stack-card::before,
+.stack-card::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 14px;
+  right: 14px;
+  bottom: -9px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.stack-card::after {
+  left: 30px;
+  right: 30px;
+  bottom: -18px;
+  z-index: -2;
+}
+
 @keyframes pop {
   0% { transform: scale(0.6); opacity: 0; }
   60% { transform: scale(1.08); opacity: 1; }
@@ -268,6 +288,12 @@ kbd {
 
 @keyframes rise {
   from { transform: translateY(14px); opacity: 0; }
+}
+
+/* A hanko pressed onto paper */
+@keyframes stamp {
+  from { transform: scale(2) rotate(-20deg); opacity: 0; }
+  60% { transform: scale(0.92) rotate(-7deg); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -41,7 +41,7 @@
 
 <style>
   .more {
-    margin-bottom: 8px;
+    margin-bottom: 28px;
   }
 
   h2 {
@@ -64,24 +64,8 @@
     text-align: center;
     line-height: 1.3;
     border-radius: var(--radius-md);
-    border: 2px solid var(--edge);
+    border: 1px solid var(--line-strong);
     background: var(--surface);
-    box-shadow: 0 4px 0 var(--edge);
-    transition: transform 0.08s, box-shadow 0.08s;
-  }
-
-  .mode:hover:not(:disabled) .sample {
-    animation: wiggle 0.4s ease;
-  }
-
-  .mode:active:not(:disabled) {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 var(--edge);
-  }
-
-  @keyframes wiggle {
-    30% { transform: rotate(-9deg) scale(1.15); }
-    65% { transform: rotate(7deg); }
   }
 
   .mode:hover:not(:disabled) {
@@ -91,7 +75,6 @@
 
   .mode:disabled {
     border-style: dashed;
-    box-shadow: none;
     background: transparent;
     color: var(--text-muted);
   }

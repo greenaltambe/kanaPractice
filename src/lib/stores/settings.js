@@ -1,10 +1,11 @@
 import { writable } from 'svelte/store';
 import { loadFromStorage, saveToStorage, STORAGE_KEYS } from '../utils/storage.js';
+import { getRowsForGroups } from '../data/index.js';
 import { applyTheme } from '../utils/theme.js';
 
 const DEFAULT_SETTINGS = {
   mode: 'guided',                      // 'guided' or 'free'
-  selectedGroups: ['hiragana-gojuon'], // Default for free mode
+  selectedRows: [1],                   // Rows (stage ids) for custom practice
   theme: 'auto',                       // 'auto', 'light', 'dark'
   currentStageId: 1,                   // Saved stage for guided mode
   fontVariation: true,                 // Random font variation in practice
@@ -14,7 +15,13 @@ const DEFAULT_SETTINGS = {
 
 function createSettingsStore() {
   // Saved or imported settings may be missing keys
-  const initial = { ...DEFAULT_SETTINGS, ...loadFromStorage(STORAGE_KEYS.SETTINGS, {}) };
+  const saved = loadFromStorage(STORAGE_KEYS.SETTINGS, {});
+  const initial = { ...DEFAULT_SETTINGS, ...saved };
+  // Custom practice used to pick whole groups
+  if (!saved.selectedRows && saved.selectedGroups) {
+    initial.selectedRows = getRowsForGroups(saved.selectedGroups);
+  }
+  delete initial.selectedGroups;
   const { subscribe, set, update } = writable(initial);
 
   // Apply theme on initial load

@@ -130,7 +130,6 @@
   }
 
   .correction-text {
-    animation: pop 0.25s;
     padding: 2px 16px;
     border-radius: 999px;
     background: var(--error-wash);
@@ -150,7 +149,6 @@
     background: var(--surface);
     border: 2px solid var(--line-strong);
     border-radius: var(--radius-md);
-    box-shadow: 0 4px 0 var(--edge);
     outline: none;
   }
 

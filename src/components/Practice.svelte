@@ -6,9 +6,8 @@
   import SessionBar from './SessionBar.svelte';
   import ChoiceGrid from './ChoiceGrid.svelte';
   import Icon from '../lib/components/Icon.svelte';
+  import Petals from './Petals.svelte';
   import Mascot from './Mascot.svelte';
-  import Confetti from './Confetti.svelte';
-  import { activityStore, dayKey, DAILY_GOAL } from '../lib/stores/activity.js';
   import { speakKana, playFanfare } from '../lib/utils/audio.js';
   import { stages, getKanaForStage } from '../lib/data/index.js';
   import { getStageSegments } from '../lib/engine/progression.js';
@@ -58,18 +57,11 @@
   // The ring already shows the row's kana, so the title can drop them
   let title = $derived(stage.name.replace(' Combinations', '').replace(/ \(.*\)$/, ''));
 
-  // Guided fills with the row's progress, other modes with today's goal
-  let progress = $derived(
-    guided
-      ? segments.reduce((sum, s) => sum + s.fill, 0) / (segments.length || 1)
-      : Math.min(($activityStore[dayKey()] || 0) / DAILY_GOAL, 1)
-  );
-  let streak = $derived(session.sessionStats?.currentStreak ?? 0);
   let total = $derived(session.sessionStats?.totalCorrect ?? 0);
+  let run = $derived(session.sessionStats?.currentStreak ?? 0);
   let missed = $derived(session.currentCorrection !== null);
-  // Koro cheers every fifth answer in a row
-  let cheer = $derived(!missed && streak > 0 && streak % 5 === 0);
-  const praise = ['Nice run!', 'Sugoi!', 'On fire!', 'Unstoppable!'];
+  // A stamp for every fifth right answer in a row
+  let stamped = $derived(!missed && run > 0 && run % 5 === 0);
 
   $effect(() => {
     if (missed) navigator.vibrate?.(60);
@@ -101,19 +93,6 @@
     <button class="icon-btn stop-btn" onclick={onStop} title="Stop practicing (Esc)" aria-label="Stop practicing">
       <Icon name="x" size={20} />
     </button>
-    <div class="progress" role="progressbar" aria-label={guided ? 'Row progress' : 'Daily goal'} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(progress * 100)}>
-      <span style:width={`${progress * 100}%`}></span>
-    </div>
-    {#key streak}
-      <span class="streak" class:lit={streak >= 3} title="Right answers in a row">
-        <Icon name="flame" size={22} />{streak}
-      </span>
-    {/key}
-    <button class="icon-btn settings-btn" onclick={onOpenSettings} title="Settings" aria-label="Settings">
-      <Icon name="settings" size={19} />
-    </button>
-  </header>
-
     <div class="title">
       {#if guided}
         <h1>{title}</h1>
@@ -123,24 +102,22 @@
         <p>{heading[1]}</p>
       {/if}
     </div>
+    <button class="icon-btn settings-btn" onclick={onOpenSettings} title="Settings" aria-label="Settings">
+      <Icon name="settings" size={19} />
+    </button>
+  </header>
 
   {#if announcement}
-    <Confetti />
+    <Petals />
     <div class="unlock" role="status">
       New kana unlocked <strong lang="ja">{announcement}</strong>
     </div>
   {/if}
 
   <div class="play" class:has-hint={showHint} class:words class:reverse>
-    <div class="buddy" aria-live="polite">
-      <Mascot mood={missed ? 'oops' : cheer ? 'happy' : 'idle'} size={72} />
-      {#if missed}
-        <span class="say">Almost! Look and remember.</span>
-      {:else if cheer}
-        <span class="say">{praise[(streak / 5 - 1) % praise.length]} {streak} in a row</span>
-      {/if}
+    <div class="buddy">
+      <Mascot mood={missed ? 'oops' : stamped ? 'happy' : 'idle'} size={60} />
     </div>
-
     {#if showHint}
       <p class="hint">Each arc is a kana in this row. 3 quick correct answers in a row fill it.</p>
     {/if}
@@ -148,8 +125,12 @@
     <!-- Tapping the plate brings the keyboard back on touch screens -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="plate-size" onclick={() => input?.focus()}>
+      <!-- The circle a teacher draws on a right answer -->
       {#if total > 0}
-        {#key total}<span class="plus" aria-hidden="true">+1</span>{/key}
+        {#key total}<span class="maru" aria-hidden="true"></span>{/key}
+      {/if}
+      {#if stamped}
+        <span class="hanko" role="status"><b lang="ja">いいね</b>{run} in a row</span>
       {/if}
       {#if session.currentCard && words}
         <!-- A long dish, so whole words stay large -->
@@ -249,97 +230,9 @@
   }
 
   .title {
-    width: 100%;
-    padding: 2px 12px 0;
-    text-align: center;
-  }
-
-  .progress {
     flex: 1;
-    height: 16px;
-    border-radius: 999px;
-    background: var(--wash);
-    overflow: hidden;
-  }
-
-  .progress span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(var(--gold-wash) -60%, var(--gold) 45%);
-    transition: width 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
-  }
-
-  .streak {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    min-width: 48px;
-    font-weight: 800;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .streak.lit {
-    color: var(--gold-ink);
-    animation: pop 0.3s;
-  }
-
-  .streak.lit :global(svg) {
-    fill: var(--gold);
-    stroke: var(--gold);
-  }
-
-  .buddy {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    height: 72px;
-    flex-shrink: 0;
-  }
-
-  .say {
-    max-width: 22ch;
-    padding: 8px 14px;
-    border: 2px solid var(--edge);
-    border-radius: 16px 16px 16px 4px;
-    background: var(--surface);
-    font-weight: 700;
-    font-size: 0.85rem;
-    animation: pop 0.25s;
-  }
-
-  .plus {
-    position: absolute;
-    top: 8%;
-    right: 6%;
-    z-index: 2;
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--good);
-    opacity: 0;
-    pointer-events: none;
-    animation: float 0.7s ease-out;
-  }
-
-  :global([data-theme="dark"]) .plus {
-    color: #6fd695;
-  }
-
-  @keyframes float {
-    0% { opacity: 1; transform: translateY(0) scale(0.7); }
-    100% { opacity: 0; transform: translateY(-36px) scale(1.2); }
-  }
-
-  .hear {
-    display: inline-grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: var(--wash);
-    color: var(--primary);
+    min-width: 0;
+    text-align: center;
   }
 
   h1 {
@@ -356,10 +249,10 @@
 
   .unlock {
     position: absolute;
-    top: calc(56px + env(safe-area-inset-top));
+    top: calc(8px + env(safe-area-inset-top));
     z-index: 2;
     max-width: calc(100% - 24px);
-    padding: 10px 20px;
+    padding: 8px 20px;
     border-radius: 999px;
     background: var(--button);
     color: var(--on-button);
@@ -387,8 +280,8 @@
 
   .plate-size {
     position: relative;
-    /* Whatever height is left after the mascot and the answer area */
-    width: max(120px, min(94cqw, 100cqh - 260px, 440px));
+    /* Whatever height is left after the answer area */
+    width: max(120px, min(94cqw, 100cqh - 250px, 460px));
   }
 
   .answer-area {
@@ -406,7 +299,7 @@
   }
 
   .has-hint .plate-size {
-    width: max(120px, min(94cqw, 100cqh - 312px, 440px));
+    width: max(120px, min(94cqw, 100cqh - 302px, 460px));
   }
 
   .prompt {
@@ -448,7 +341,7 @@
   }
 
   .words .plate-size {
-    width: max(220px, min(94cqw, (100cqh - 280px) * 2.2, 520px));
+    width: max(220px, min(94cqw, (100cqh - 270px) * 2.2, 520px));
   }
 
   .tray {
@@ -476,7 +369,7 @@
 
   /* Six choices need more room than a single input */
   .reverse .plate-size {
-    width: max(120px, min(80cqw, 100cqh - 320px, 380px));
+    width: max(120px, min(80cqw, 100cqh - 310px, 380px));
   }
 
   /* Sits near the bottom of the dish, clear of the character */
@@ -552,6 +445,68 @@
     .words .plate-size {
       width: 50cqw;
     }
+  }
+
+  .buddy {
+    flex-shrink: 0;
+    height: 62px;
+  }
+
+  .maru {
+    position: absolute;
+    inset: 20%;
+    z-index: 2;
+    border: 6px solid var(--primary);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    animation: maru 0.5s ease-out;
+  }
+
+  .words .maru {
+    inset: -4px;
+    border-radius: var(--radius-lg);
+  }
+
+  @keyframes maru {
+    from { opacity: 0.7; transform: scale(0.7); }
+    to { opacity: 0; transform: scale(1.15); }
+  }
+
+  .hanko {
+    position: absolute;
+    top: 2%;
+    right: -2%;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: var(--button);
+    color: var(--on-button);
+    font-size: 0.7rem;
+    line-height: 1.2;
+    text-align: center;
+    rotate: -8deg;
+    pointer-events: none;
+    animation: stamp 0.35s ease-out;
+  }
+
+  .hanko b {
+    align-self: end;
+    font-family: var(--font-mincho);
+    font-size: 1.1rem;
+  }
+
+  .hear {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--wash);
+    color: var(--primary);
   }
 
   @keyframes drop {

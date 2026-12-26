@@ -42,10 +42,15 @@
     line-height: 1;
     font-weight: 500;
     white-space: nowrap;
-    animation: pop 0.22s ease-out;
+    animation: deal 0.25s ease-out;
   }
 
   .glyph.pair {
     font-size: 24cqw;
+  }
+
+  /* Each new kana turns over like a card */
+  @keyframes deal {
+    from { opacity: 0; transform: rotateY(80deg); }
   }
 </style>

@@ -78,19 +78,19 @@ Calculates real-time session metrics:
 - **Framework**: Svelte 5 with runes / stores.
 - **Component Hierarchy**:
   - `App.svelte`: Main layout, view switching (Setup, Practice, Analytics), global keys.
-  - `Setup.svelte`: Mode tabs, with `LessonPath.svelte` (Guided) or `KanaGrid.svelte` (Free).
+  - `Setup.svelte`: Mode tabs, with `Deck.svelte` and `StageOverview.svelte` (Guided) or the same rows as a multi-select (Custom).
   - `Practice.svelte`: Full-screen practice view, sized to the visible area so it fits above a phone keyboard.
   - `Plate.svelte`: The round dish with its brush circle (*ensō*). The outer ring shows progress for each kana of the current stage. In practice, kana from earlier rows are labelled Review.
   - `KanaDisplay.svelte`: The character on the plate, in handwritten, gothic or mincho type.
   - `InputField.svelte`: Controlled input with immediate validation, inline red correction (`ソ = so`) and the Show answer button. It stays mounted between cards so phone keyboards stay open.
   - `ChoiceGrid.svelte`: The six answers in Reverse mode.
-  - `LessonPath.svelte`, `DailyProgress.svelte`, `Summary.svelte`, `Mascot.svelte`, `Confetti.svelte`: the lesson path, day streak and goal, end-of-session screen and Koro the daruma. See [ui-design.md](ui-design.md).
+  - `Deck.svelte`, `DailyProgress.svelte`, `Summary.svelte`, `Petals.svelte`, `Mascot.svelte` (Koro): the current row as karuta cards, the week of stamps and daily goal, the end-of-session screen and falling sakura. See [ui-design.md](ui-design.md).
   - `PracticeModes.svelte`: Home screen entry points for Weak kana, Words and Reverse.
   - `SessionBar.svelte`: Flat footer showing accuracy, streak, CPM, and most-missed kana.
   - `Stats.svelte`: Analytics view, including `Heatmap.svelte` (accuracy per kana).
   - `Settings.svelte`: Preferences, JSON backup and restore.
   - `ThemeToggle.svelte`, `lib/components/Icon.svelte`: Theme switch and SVG icons.
 - **Design Tokens** (`app.css`): Vermilion on warm paper in light mode, sumi ink charcoal in dark mode. Sumi ink draws structure (the brush circle, answer box and word dish); vermilion is for progress and actions. Indigo marks mistakes, always alongside a ✕; green marks the right choice in Reverse, with a 〇.
-- **Motifs**: *Ensō* brush circle, *hanko* seal icon and the daruma.
-- **Type**: Klee One (handwritten kana), M PLUS Rounded 1c (headings and interface), Shippori Mincho (serif kana), loaded from Google Fonts with system fallbacks.
-- **Small Screens**: Below 760px the navigation moves to a bottom bar and Settings becomes a bottom sheet.
+- **Motifs**: *Ensō* brush circle, *hanko* seals, karuta cards, the *hanamaru* and sakura petals.
+- **Type**: Klee One (handwritten kana), Zen Kaku Gothic New (interface), Shippori Mincho (serif kana), loaded from Google Fonts with system fallbacks.
+- **Small Screens**: Below 700px the navigation moves to a bottom bar and Settings becomes a bottom sheet.

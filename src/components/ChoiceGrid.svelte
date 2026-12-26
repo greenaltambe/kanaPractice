@@ -77,7 +77,6 @@
   }
 
   .correction-text {
-    animation: pop 0.25s;
     padding: 2px 16px;
     border-radius: 999px;
     background: var(--error-wash);
@@ -104,15 +103,7 @@
     border-radius: var(--radius-md);
     border: 2px solid var(--track);
     background: var(--surface);
-    box-shadow: 0 4px 0 var(--track);
     line-height: 1.1;
-    transition: transform 0.08s, box-shadow 0.08s;
-    animation: rise 0.25s backwards;
-  }
-
-  .choice:active:not(:disabled) {
-    transform: translateY(4px);
-    box-shadow: 0 0 0 var(--track);
   }
 
   .choice:not(.wrong, .answer, :disabled):hover {
@@ -122,14 +113,7 @@
   .choice.wrong {
     border-color: var(--error);
     background: var(--error-wash);
-    box-shadow: 0 4px 0 var(--error);
     color: var(--error);
-    animation: nope 0.3s;
-  }
-
-  @keyframes nope {
-    25% { transform: translateX(-6px) rotate(-2deg); }
-    75% { transform: translateX(6px) rotate(2deg); }
   }
 
   .choice.answer {

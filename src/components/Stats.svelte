@@ -209,7 +209,7 @@
   .panel {
     padding: 18px;
     border-radius: var(--radius-lg);
-    border: 2px solid var(--edge);
+    border: 1px solid var(--line);
     background: var(--surface);
   }
 
@@ -249,13 +249,13 @@
     min-width: 3em;
     min-height: 44px;
     padding: 0 6px;
-    border: 2px solid var(--edge);
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius-sm);
-    box-shadow: 0 3px 0 var(--edge);
+    transition: transform 0.12s;
   }
 
   .say :global(svg) { color: var(--primary); }
-  .say:active { transform: translateY(3px); box-shadow: none; }
+  .say:active { transform: scale(0.94); }
 
   .romaji,
   .misses {

@@ -1,5 +1,5 @@
 import { writable, get } from 'svelte/store';
-import { getAllKana, getCumulativeKanaForStage, getKanaForStage, getKanaByGroups, getConfusablePartners } from '../data/index.js';
+import { getAllKana, getCumulativeKanaForStage, getKanaForStage, getKanaForRows, getConfusablePartners } from '../data/index.js';
 import { stages } from '../data/stages.js';
 import { getInitialCard, mergeWithHistory, updateOnCorrect, updateOnWrong } from '../engine/scoring.js';
 import { selectNextCard, tickCooldowns } from '../engine/weightedRandom.js';
@@ -48,7 +48,7 @@ function createPracticeStore() {
    * The cards a mode draws from. Guided and custom always get at least the first
    * stage; the other modes may have nothing to offer yet.
    */
-  function buildPool(mode, stageId, selectedGroups) {
+  function buildPool(mode, stageId, selectedRows) {
     const kanaStats = get(statsStore);
     switch (mode) {
       case 'weak':
@@ -60,8 +60,7 @@ function createPracticeStore() {
       case 'guided':
         return getCumulativeKanaForStage(stageId);
       default: {
-        const groups = selectedGroups.length > 0 ? selectedGroups : get(settings).selectedGroups;
-        const chosen = getKanaByGroups(groups);
+        const chosen = getKanaForRows(selectedRows.length > 0 ? selectedRows : get(settings).selectedRows);
         return chosen.length > 0 ? chosen : getCumulativeKanaForStage(1);
       }
     }
@@ -188,11 +187,11 @@ function createPracticeStore() {
      * @param {'guided'|'free'|'weak'|'words'|'reverse'} mode
      * @returns {boolean} false if the mode has nothing to practice yet
      */
-    startPractice: (mode = 'guided', selectedGroups = []) => {
+    startPractice: (mode = 'guided', selectedRows = []) => {
       let stageId = get(settings).currentStageId || 1;
       if (!stages.some(s => s.id === stageId)) stageId = 1;
 
-      const pool = buildPool(mode, stageId, selectedGroups);
+      const pool = buildPool(mode, stageId, selectedRows);
       if (pool.length === 0) return false;
 
       session = new Session();

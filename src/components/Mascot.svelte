@@ -28,7 +28,7 @@
 
 <style>
   .mascot { overflow: visible; flex-shrink: 0; }
-  .shadow { fill: var(--edge); }
+  .shadow { fill: var(--line); }
   .shell { fill: #d6431f; }
   .face { fill: #fff0dd; }
   .trim { fill: none; stroke: #ffc532; stroke-width: 4; stroke-linecap: round; }

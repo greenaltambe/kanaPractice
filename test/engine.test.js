@@ -179,6 +179,11 @@ assert(stage1Chars.every(k => !read(statsStore)[k.kana]?.mastered), 'Replaying a
 
 console.log('\n--- Testing Typing & Mistakes ---');
 const { settings } = await import('../src/lib/stores/settings.js');
+const { getRowsForGroups, getKanaForRows, getKanaByGroups, allGroups } = await import('../src/lib/data/index.js');
+assert(
+  allGroups.every(g => getKanaForRows(getRowsForGroups([g.id])).length === getKanaByGroups([g.id]).length),
+  'A saved group selection maps to rows with the same kana'
+);
 const { importAllData } = await import('../src/lib/utils/storage.js');
 const type = text => [...text].map((_, i) => practiceStore.checkInput(text.slice(0, i + 1))).at(-1);
 // Show a chosen card by skipping until it comes up
@@ -188,7 +193,7 @@ const showCard = (kana, quiet = false) => {
 };
 
 statsStore.resetStats();
-practiceStore.startPractice('free', ['katakana-gojuon']);
+practiceStore.startPractice('free', getRowsForGroups(['katakana-gojuon']));
 showCard('シ');
 assert(practiceStore.checkInput('t').status === 'typing', 'Waits for the rest of another syllable');
 assert(practiceStore.checkInput('tsu').status === 'wrong', 'A complete other syllable is wrong');
@@ -209,7 +214,7 @@ const answerNBefore = startsWithN => {
   for (let i = 0; i < 500; i++) {
     // Fresh weights each time, so ン stays quick to reach
     statsStore.resetStats();
-    practiceStore.startPractice('free', ['katakana-gojuon']);
+    practiceStore.startPractice('free', getRowsForGroups(['katakana-gojuon']));
     showCard('ン', true);
     type('n');
     if (read(practiceStore).currentCard.romaji[0].startsWith('n') === startsWithN) return true;
@@ -224,13 +229,13 @@ const trimmed = practiceStore.checkInput('nn');
 assert(trimmed.status === 'trim' && trimmed.value === 'n', 'Surplus "n" before an n card is dropped');
 assert(type(read(practiceStore).currentCard.romaji[0]).status === 'correct', 'The n card is then answered normally');
 
-practiceStore.startPractice('free', ['hiragana-dakuten']);
+practiceStore.startPractice('free', getRowsForGroups(['hiragana-dakuten']));
 showCard('づ');
 assert(type('dzu').status === 'correct', 'づ accepts "dzu"');
 
 console.log('\n--- Testing Saved Progress ---');
 statsStore.set({ 'ア': { box: 5, totalSeen: 9, totalCorrect: 9, lastPracticed: 1 } });
-practiceStore.startPractice('free', ['katakana-gojuon']);
+practiceStore.startPractice('free', getRowsForGroups(['katakana-gojuon']));
 practiceStore.stopPractice();
 assert(read(statsStore)['ア'].box === 5 && Object.keys(read(statsStore)).length === 1, 'Stopping leaves unpracticed history alone');
 

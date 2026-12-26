@@ -41,7 +41,7 @@
     const accuracy = s.totalCorrect / s.totalSeen;
     // A bar needs five answers to fill, so one lucky guess doesn't look learned
     const strength = accuracy * Math.min(s.totalSeen, 5) / 5;
-    const level = accuracy < 0.5 ? 'low' : accuracy >= 0.85 && s.totalSeen >= 3 ? 'gold' : 'mid';
+    const level = accuracy < 0.5 ? 'low' : accuracy >= 0.85 && s.totalSeen >= 3 ? 'strong' : 'mid';
     return { level, strength };
   }
 
@@ -59,7 +59,7 @@
 </script>
 
 <div class="chart">
-  <div class="tabs" role="group" aria-label="Script">
+  <div class="segmented" role="group" aria-label="Script">
     {#each Object.keys(charts) as name}
       <button class:active={script === name} aria-pressed={script === name} onclick={() => { script = name; selected = null; }}>
         {name}
@@ -67,7 +67,7 @@
     {/each}
   </div>
 
-  <p class="intro">Tap a kana to hear it. Gold means 85% or better.</p>
+  <p class="intro">Tap a kana to hear it. Green means 85% or better, indigo under 50%.</p>
 
   <div class="groups">
     {#each charts[script] as group}
@@ -113,43 +113,40 @@
 <style>
   .chart { display: flex; flex-direction: column; gap: 14px; }
 
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid var(--edge); }
-  .tabs button { min-height: 48px; margin-bottom: -2px; border-bottom: 4px solid transparent; font-weight: 800; color: var(--text-muted); }
-  .tabs button.active { border-bottom-color: var(--primary); color: var(--primary); }
+  .segmented { align-self: center; }
 
   .intro { font-size: 0.85rem; color: var(--text-muted); text-align: center; }
 
   /* Columns pack the short tables under each other */
-  .groups { columns: 3 250px; column-gap: 24px; }
+  .groups { columns: 2 360px; column-gap: 28px; }
 
   section { display: flex; flex-direction: column; gap: 9px; margin-bottom: 26px; break-inside: avoid; }
   h4 { font-size: 0.9rem; font-weight: 800; }
   .row { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 6px; }
 
   .cell {
-    display: flex; flex-direction: column; align-items: center; gap: 1px;
-    padding: 5px 4px 7px; line-height: 1.2;
-    border: 2px solid var(--edge); border-radius: 12px; box-shadow: 0 3px 0 var(--edge);
-    transition: transform 0.1s, box-shadow 0.1s;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 10px 2px 11px; line-height: 1.2;
+    border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm);
+    transition: transform 0.15s, box-shadow 0.15s;
   }
-  .cell:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--edge); }
-  .cell:active { transform: translateY(3px); box-shadow: 0 0 0 var(--edge); }
-  .cell.gold { border-color: var(--gold); background: var(--gold-wash); box-shadow: 0 3px 0 var(--gold); }
-  .cell.gold .glyph, .cell.gold .romaji { color: var(--gold-ink); }
-  .cell.low { border-color: var(--error); box-shadow: 0 3px 0 var(--error); }
+  .cell:hover { transform: translateY(-3px); box-shadow: var(--lift); }
+  .cell:active { transform: scale(0.94); }
+  .cell.strong { border-color: var(--good); background: var(--fair); }
+  .cell.low { border-color: var(--error); background: var(--error-wash); }
   .cell.selected { outline: 3px solid var(--primary); outline-offset: 2px; }
   .cell.selected .glyph { animation: pop 0.3s; }
 
-  .glyph { font-family: var(--font-brush); font-size: 1.25rem; font-weight: 600; white-space: nowrap; }
-  .romaji { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
-  .meter { width: 80%; height: 6px; border-radius: 999px; background: var(--wash); overflow: hidden; }
-  .meter span { display: block; height: 100%; border-radius: inherit; background: var(--gold); transition: width 0.4s; }
+  .glyph { font-family: var(--font-brush); font-size: 1.9rem; font-weight: 600; white-space: nowrap; }
+  .romaji { font-size: 0.9rem; font-weight: 700; color: var(--text-muted); }
+  .meter { width: 80%; height: 7px; border-radius: 999px; background: var(--wash); overflow: hidden; }
+  .meter span { display: block; height: 100%; border-radius: inherit; background: var(--good); transition: width 0.4s; }
   .low .meter span { background: var(--error); }
 
   .detail {
     position: sticky; bottom: 12px; z-index: 5;
     display: flex; align-items: center; gap: 12px;
-    padding: 12px 14px; border: 2px solid var(--primary); border-radius: var(--radius-lg);
+    padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); box-shadow: var(--lift);
     background: var(--surface); animation: rise 0.2s;
   }
   .detail strong { font-family: var(--font-brush); font-size: 2.4rem; line-height: 1; white-space: nowrap; }
@@ -158,6 +155,9 @@
   .detail .btn-primary { min-height: 44px; padding: 0 18px; gap: 8px; }
 
   @media (max-width: 760px) {
+    /* Two-character kana have to fit six to a row on a phone */
+    .glyph { font-size: clamp(1.15rem, 6.2vw, 1.9rem); }
+    .row[style*='--columns: 6'] .glyph { font-size: clamp(0.95rem, 4.4vw, 1.5rem); }
     .detail { bottom: calc(76px + env(safe-area-inset-bottom)); flex-wrap: wrap; gap: 8px 12px; }
     .detail > span { flex-basis: 50%; }
     .detail .icon-btn { order: 1; }

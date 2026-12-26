@@ -100,3 +100,20 @@ export function getCumulativeKanaForStage(stageId) {
   }
   return result;
 }
+
+/**
+ * Kana of the chosen rows (stages), in course order
+ * @param {number[]} stageIds
+ */
+export function getKanaForRows(stageIds) {
+  const set = new Set(stageIds);
+  return stages.filter(s => set.has(s.id)).flatMap(s => getKanaForStage(s.id));
+}
+
+/**
+ * Rows belonging to whole groups, for selections saved before custom practice used rows
+ */
+export function getRowsForGroups(groupIds) {
+  const set = new Set(groupIds);
+  return stages.filter(s => getKanaForStage(s.id).some(k => set.has(k.groupId))).map(s => s.id);
+}
